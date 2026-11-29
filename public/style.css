@@ -647,3 +647,12 @@ h2 {
   box-shadow: 0 6px 20px rgba(0, 114, 255, 0.6);
   filter: brightness(1.1);
 }
+/* Motivo da recomendação climática */
+.card-motivo {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid currentColor;
+  font-size: 0.85em;
+  font-weight: 400;
+  line-height: 1.4;
+}
