@@ -1,6 +1,7 @@
 import type { CardRepository } from '../interfaces/CardRepository';
 import type { ProvedorClima } from '../interfaces/ProvedorClima';
 import { SeletorDeEstrategia } from '../logica/SeletorDeEstrategia';
+import { selecionarMelhorDia } from '../logica/selecionarMelhorDia';
 import { CardNaoEncontrado } from '../erros/ErrosDeDominio';
 
 /**
@@ -27,7 +28,7 @@ export class ObterPrevisaoDoCard {
     const previsoes = await this.clima.buscarPrevisaoFutura(card.cidade);
 
     // 3. Aplicar a estratégia em cada dia da previsão
-    return previsoes.map((dadosDia) => {
+    const dias = previsoes.map((dadosDia) => {
       const resultado = this.seletorDeEstrategia.processar(
         card.atividade.chave,
         dadosDia,
@@ -42,5 +43,8 @@ export class ObterPrevisaoDoCard {
         },
       };
     });
+
+    // 4. Sugerir o melhor dia (primeiro apropriado) entre os previstos
+    return { dias, recomendado: selecionarMelhorDia(dias) };
   }
 }
