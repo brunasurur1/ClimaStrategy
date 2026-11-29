@@ -156,6 +156,21 @@ npm run lint
 
 ---
 
-## Licença
+## Verificações locais
+
+O CI (GitHub Actions) roda as mesmas verificações abaixo a cada PR e a cada push na `main`.
+Rode localmente antes de abrir o PR:
+
+```bash
+npm ci
+npx prisma generate
+npm run typecheck
+npm test
+```
+
+Os testes de integração usam um SQLite de teste e simulam a OpenWeather com `nock`,
+então não precisam de chave real nem de internet.
+
+## Limitações conhecidas e próximos passos
 
 Este projeto está licenciado sob a licença **MIT** — veja o arquivo [LICENSE](LICENSE) para mais detalhes.
