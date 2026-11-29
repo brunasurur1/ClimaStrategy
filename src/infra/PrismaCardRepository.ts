@@ -1,10 +1,18 @@
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { CardNaoEncontrado } from '../domain/erros/ErrosDeDominio';
 import type {
   Card,
   CardComAtividade,
   CardRepository,
   DadosDoCard,
 } from '../domain/interfaces/CardRepository';
+
+function ehRegistroNaoEncontrado(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2025'
+  );
+}
 
 export class PrismaCardRepository implements CardRepository {
   constructor(private readonly db: Prisma.TransactionClient) {}
@@ -17,11 +25,25 @@ export class PrismaCardRepository implements CardRepository {
     id: string,
     dados: Omit<DadosDoCard, 'atividadeId'>,
   ): Promise<Card> {
-    return this.db.card.update({ where: { id }, data: dados });
+    try {
+      return await this.db.card.update({ where: { id }, data: dados });
+    } catch (error) {
+      if (ehRegistroNaoEncontrado(error)) {
+        throw new CardNaoEncontrado();
+      }
+      throw error;
+    }
   }
 
   async remover(id: string): Promise<void> {
-    await this.db.card.delete({ where: { id } });
+    try {
+      await this.db.card.delete({ where: { id } });
+    } catch (error) {
+      if (ehRegistroNaoEncontrado(error)) {
+        throw new CardNaoEncontrado();
+      }
+      throw error;
+    }
   }
 
   async buscarPorId(id: string): Promise<CardComAtividade | null> {

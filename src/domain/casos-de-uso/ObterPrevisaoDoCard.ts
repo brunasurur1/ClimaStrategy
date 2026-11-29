@@ -1,6 +1,7 @@
 import type { CardRepository } from '../interfaces/CardRepository';
 import type { ProvedorClima } from '../interfaces/ProvedorClima';
 import { SeletorDeEstrategia } from '../logica/SeletorDeEstrategia';
+import { CardNaoEncontrado } from '../erros/ErrosDeDominio';
 
 /**
  * Busca a previsão futura da cidade de um card e aplica a estratégia da
@@ -18,7 +19,8 @@ export class ObterPrevisaoDoCard {
     const card = await this.cards.buscarPorId(id);
 
     if (!card) {
-      throw new Error('Card não encontrado.');
+      //throw new Error('Card não encontrado.');
+      throw new CardNaoEncontrado();
     }
 
     // 2. Buscar a previsão futura
