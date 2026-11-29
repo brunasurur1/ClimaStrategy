@@ -277,7 +277,15 @@ export function criarLinhaMelhorDia(recomendado, atividadeNome) {
     day: 'numeric',
     month: 'long',
   });
-  div.textContent = `O melhor dia para ${atividadeNome} é ${artigo} ${diaSemana}, dia ${diaMes}.`;
+
+  // Dia da semana e data em negrito; o resto da frase em texto normal.
+  const destaque = document.createElement('strong');
+  destaque.textContent = `${diaSemana}, dia ${diaMes}`;
+  div.append(
+    document.createTextNode(`O melhor dia para ${atividadeNome} é ${artigo} `),
+    destaque,
+    document.createTextNode('.'),
+  );
   return div;
 }
 
