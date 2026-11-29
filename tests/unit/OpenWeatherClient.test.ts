@@ -74,4 +74,26 @@ describe('OpenWeatherClient', () => {
     ]);
     expect(previsoes[0].temperatura).toBe(25);
   });
+
+  it('converte o vento de m/s para km/h', async () => {
+    nock(URL_OPENWEATHER)
+      .get('/data/2.5/forecast')
+      .query(true)
+      .reply(200, {
+        city: { name: 'Campinas' },
+        list: [
+          {
+            main: { temp: 25, humidity: 60 },
+            wind: { speed: 10 },
+            pop: 0.1,
+            dt_txt: '2026-12-01 12:00:00',
+          },
+        ],
+      });
+
+    const cliente = new OpenWeatherClient();
+    const { dados } = await cliente.buscarClima('Campinas');
+
+    expect(dados.velocidadeVento).toBeCloseTo(36, 5);
+  });
 });
