@@ -2,6 +2,7 @@ import type { CardRepository } from '../interfaces/CardRepository';
 import type { ProvedorClima } from '../interfaces/ProvedorClima';
 import type { UnidadeDeTrabalho } from '../interfaces/UnidadeDeTrabalho';
 import { SeletorDeEstrategia } from '../logica/SeletorDeEstrategia';
+import { CardNaoEncontrado } from '../erros/ErrosDeDominio';
 
 /** Atualiza um card existente com novos dados do clima. */
 export class AtualizarCard {
@@ -17,7 +18,8 @@ export class AtualizarCard {
     const cardAtual = await this.cards.buscarPorId(id);
 
     if (!cardAtual) {
-      throw new Error('Card não encontrado.');
+      //throw new Error('Card não encontrado.');
+      throw new CardNaoEncontrado();
     }
 
     // 2. Busca o clima atualizado
