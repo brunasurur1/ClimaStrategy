@@ -1,3 +1,5 @@
+import { celsiusParaFahrenheit } from './unidades.js';
+
 // Configuração da API
 const API_URL = 'http://localhost:3000';
 
@@ -11,6 +13,9 @@ const API_URL = 'http://localhost:3000';
 const LIMITE_CHUVA_ALTA = 50; // % de chance de chuva
 const LIMITE_CHUVA_MEDIA = 25; // % de chance de chuva
 const LIMITE_TEMP_QUENTE = 23; // °C
+
+// Unidade de temperatura escolhida pelo botão ('C' ou 'F')
+let unidadeTemperatura = 'C';
 
 // Mapa (atividade normalizada -> motivo -> frase). Preserva as frases originais.
 const FRASES_POR_ATIVIDADE = {
@@ -62,6 +67,22 @@ function traduzirMotivo(atividadeNome, motivo) {
   return motivo;
 }
 
+// Mostra a temperatura na unidade escolhida pelo botão.
+function formatarTemperatura(celsius) {
+  if (unidadeTemperatura === 'F') {
+    return `${celsiusParaFahrenheit(celsius).toFixed(1)}°F`;
+  }
+  return `${celsius.toFixed(1)}°C`;
+}
+
+// Alterna entre °C e °F e redesenha os cards.
+function alternarUnidade() {
+  unidadeTemperatura = unidadeTemperatura === 'C' ? 'F' : 'C';
+  const btn = document.getElementById('btn-unidade');
+  btn.textContent = unidadeTemperatura === 'C' ? 'Mostrar em °F' : 'Mostrar em °C';
+  carregarCards();
+}
+
 function motivoConhecido(valor) {
   return MOTIVOS_CONHECIDOS.includes(valor);
 }
@@ -98,6 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
   carregarCards();
 
   if (formBusca) formBusca.addEventListener('submit', handleCriarCard);
+
+  const btnUnidade = document.getElementById('btn-unidade');
+  if (btnUnidade) btnUnidade.addEventListener('click', alternarUnidade);
   
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', fecharModal);
   if (modalOverlay) {
@@ -277,7 +301,7 @@ const fraseCondicao = traduzirMotivo(card.atividade.nome, motivo);
         ${fraseCondicao}
       </div>
       <ul class="card-info">
-        <li><strong>🌡️ Temperatura:</strong> ${card.temperatura.toFixed(1)}°C</li>
+        <li><strong>🌡️ Temperatura:</strong> ${formatarTemperatura(card.temperatura)}</li>
         <li><strong>💧 Umidade:</strong> ${card.umidade.toFixed(0)}%</li>
         <li><strong>💨 Vento:</strong> ${card.velocidadeVento.toFixed(1)} km/h</li>
         <li><strong>☔ Chuva:</strong> ${card.precipitacaoProbabilidade.toFixed(0)}%</li>
@@ -353,7 +377,7 @@ async function handleAbrirModal(id, cidade, atividadeNome) {
         </div>
 
         <ul class="card-info" style="border:none; padding: 0;">
-          <li><span>🌡️ Temperatura:</span> <strong>${dadosClima.temperatura.toFixed(1)}°C</strong></li>
+          <li><span>🌡️ Temperatura:</span> <strong>${formatarTemperatura(dadosClima.temperatura)}</strong></li>
           <li><span>☔ Chance de Chuva:</span> <strong>${dadosClima.probabilidadeChuva.toFixed(0)}%</strong></li>
           <li><span>💨 Vento:</span> <strong>${dadosClima.velocidadeVento.toFixed(1)} km/h</strong></li>
         </ul>
