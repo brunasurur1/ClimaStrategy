@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import cors from 'cors';
 import { montarCasosDeUso, type CasosDeUso } from './main';
 import { errorHandler } from './middlewares/errorHandler';
@@ -11,6 +12,8 @@ export function createApp(casosDeUso: CasosDeUso = montarCasosDeUso()) {
   // Middlewares
   app.use(cors()); // Permite acesso do frontend
   app.use(express.json()); // Habilita o parsing de JSON no body
+  // Entrega a página do front (pasta public) pelo próprio servidor
+  app.use(express.static(path.resolve(process.cwd(), 'public')));
 
   // --- DEFINIÇÃO DAS ROTAS (CONTROLLERS) ---
 
