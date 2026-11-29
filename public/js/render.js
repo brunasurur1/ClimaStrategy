@@ -239,6 +239,48 @@ export function criarElementoCard(
   return cardDiv;
 }
 
+// Formata uma data de previsão como "segunda-feira, 30 de novembro"
+// (em pt-BR, minúsculo — a capitalização fica a cargo de quem chama).
+export function formatarDataPrevisao(data) {
+  return new Date(data).toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+function capitalizar(texto) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+// Dias da semana femininos usam "na"; sábado (6) e domingo (0) usam "no".
+function artigoDoDia(data) {
+  const diaSemana = new Date(data).getDay();
+  return diaSemana === 0 || diaSemana === 6 ? 'no' : 'na';
+}
+
+// Linha no topo do modal com a sugestão do melhor dia para a atividade.
+// `recomendado` é { data } quando há dia apropriado, ou null caso contrário.
+export function criarLinhaMelhorDia(recomendado, atividadeNome) {
+  const div = document.createElement('div');
+  div.className = 'melhor-dia';
+
+  if (!recomendado) {
+    div.textContent = `Nenhum dia recomendado para ${atividadeNome} nos próximos dias.`;
+    return div;
+  }
+
+  const artigo = artigoDoDia(recomendado.data);
+  const d = new Date(recomendado.data);
+  const diaSemana = d.toLocaleDateString('pt-BR', { weekday: 'long' });
+  const diaMes = d.toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+  });
+  div.textContent = `O melhor dia para ${atividadeNome} é ${artigo} ${diaSemana}, dia ${diaMes}.`;
+  return div;
+}
+
 export function criarElementoPrevisaoDia(
   item,
   atividadeNome,
@@ -249,12 +291,7 @@ export function criarElementoPrevisaoDia(
   const div = document.createElement('div');
   div.className = 'previsao-dia';
 
-  let dataTexto = new Date(data).toLocaleDateString('pt-BR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
-  dataTexto = dataTexto.charAt(0).toUpperCase() + dataTexto.slice(1);
+  const dataTexto = capitalizar(formatarDataPrevisao(data));
 
   const cabecalho = document.createElement('div');
   cabecalho.style.display = 'flex';

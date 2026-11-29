@@ -1,4 +1,4 @@
-import { criarElementoPrevisaoDia } from './render.js';
+import { criarElementoPrevisaoDia, criarLinhaMelhorDia } from './render.js';
 
 export function criarControladorModais() {
   const modalOverlay = document.getElementById('modal-overlay');
@@ -120,19 +120,25 @@ export function criarControladorModais() {
     modalBody.replaceChildren(carregando);
 
     try {
-      const previsoes = await obterPrevisao(card.id);
+      const previsao = await obterPrevisao(card.id);
+      const dias = previsao?.dias ?? [];
 
-      if (!previsoes || previsoes.length === 0) {
+      if (dias.length === 0) {
         const vazio = document.createElement('p');
         vazio.textContent = 'Sem dados de previsão futura.';
         modalBody.replaceChildren(vazio);
         return;
       }
 
-      const elementos = previsoes.map((item) =>
+      const linhaMelhorDia = criarLinhaMelhorDia(
+        previsao.recomendado,
+        card.atividade.nome,
+      );
+
+      const elementos = dias.map((item) =>
         criarElementoPrevisaoDia(item, card.atividade.nome, unidadeTemperatura),
       );
-      modalBody.replaceChildren(...elementos);
+      modalBody.replaceChildren(linhaMelhorDia, ...elementos);
     } catch (error) {
       const mensagemErro = document.createElement('p');
       mensagemErro.style.color = '#ff6b6b';
