@@ -165,8 +165,7 @@ Rode localmente antes de abrir o PR:
 npm ci
 npx prisma generate
 npm run typecheck
-npm run test:unit
-npm run test:integration
+npm test
 ```
 
 Os testes de integração usam um SQLite de teste e simulam a OpenWeather com `nock`,
