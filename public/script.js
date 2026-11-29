@@ -302,6 +302,8 @@ const fraseCondicao = traduzirMotivo(card.atividade.nome, motivo);
       <div class="card-condicao ${condicaoClasse}">
         ${fraseCondicao}
       </div>
+      ${dadosEstaoAntigos(card.updatedAt) ? '<div class="aviso-dados-antigos">⚠️ Dados antigos. Clique em Atualizar para ver o clima atual.</div>' : ''}
+      <p class="card-atualizacao">🕒 ${textoAtualizadoHa(card.updatedAt)}</p>
       <ul class="card-info">
         <li><strong>🌡️ Temperatura:</strong> ${formatarTemperatura(card.temperatura)}</li>
         <li><strong>💧 Umidade:</strong> ${card.umidade.toFixed(0)}%</li>
