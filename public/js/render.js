@@ -85,7 +85,7 @@ function criarItemMetrica(rotulo, valor, destacarValor = false) {
     li.append(span, strong);
   } else {
     strong.textContent = `${rotulo} `;
-    li.appendChild(strong, document.createTextNode(valor));
+    li.append(strong, document.createTextNode(valor));
   }
 
   return li;
