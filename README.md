@@ -1,77 +1,81 @@
 # 🌦️ ClimaStrategy
 
-Aplicação fullstack que diz se o clima está bom para uma atividade (correr, ir à praia ou fazer um piquenique) em uma cidade escolhida. As regras de cada atividade usam o padrão **Strategy**.
+Aplicação fullstack que avalia se as condições climáticas atuais e futuras de uma cidade são favoráveis para uma atividade escolhida (correr, ir à praia/piscina ou fazer um piquenique). As regras de avaliação utilizam o padrão **Strategy** com registro por chave, em uma arquitetura organizada em camadas.
 
-![Status](https://img.shields.io/badge/Status-Em%20refatora%C3%A7%C3%A3o-yellow)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white)
 ![Node](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white)
-
-> **Estado do projeto:** funcional, em refatoração para clean code e arquitetura em camadas, com desenvolvimento orientado a testes. O plano está nas issues do repositório (milestones 1 a 4). Este README descreve o código **como ele é hoje**.
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ---
 
 ## O que o projeto faz
 
-1. Você informa uma **cidade** e escolhe uma **atividade**.
-2. O backend consulta a OpenWeather, aplica a regra da atividade e devolve o resultado.
-3. O resultado fica salvo como um **card** no dashboard, que você pode atualizar, excluir ou abrir para ver a previsão dos próximos dias.
+1. Você escolhe uma **atividade** e informa o nome de uma **cidade**.
+2. O backend consulta a API da **OpenWeather**, aplica a estratégia climática da atividade e salva o resultado no banco SQLite.
+3. O card aparece no painel web, onde você pode **atualizar** os dados climáticos, **excluir** o card ou clicar nele para visualizar a **previsão dos próximos dias** com o veredito de cada dia.
 
 ### Funcionalidades
 
 | Funcionalidade | Situação | Observação |
 |---|---|---|
-| Verificação climática por atividade | ✅ | Regras usam chuva, temperatura e vento. A umidade é guardada e exibida, mas ainda não entra nas regras |
-| Criar, listar, atualizar e excluir cards | ✅ | Criar com a mesma cidade e atividade substitui o card anterior |
-| Histórico de operações (create/update/delete) | ⚠️ | Registrado no banco, mas ainda não há rota nem tela para consultá-lo |
-| Previsão de 5 dias | ⚠️ | O modal mostra temperatura, chuva e vento por dia; o veredito de cada dia ainda não é exibido |
+| Verificação climática por atividade | ✅ | Regras avaliam probabilidade de chuva, temperatura e velocidade do vento |
+| Criar, listar, atualizar e excluir cards | ✅ | Criar um card com a mesma cidade e atividade atualiza o card existente |
+| Previsão futura de 5 dias | ✅ | Modal exibe temperatura, chuva, vento e o veredito da atividade por dia |
+| Alternância de unidade (°C / °F) | ✅ | Conversão realizada no frontend (`public/unidades.js`) |
+| Histórico de operações (`CREATE`/`UPDATE`/`DELETE`) | ⚠️ | Persistido na tabela `Historico` via `PrismaHistoricoRepository`, ainda sem endpoint de consulta |
 
 ---
 
 ## Arquitetura
 
-Dois programas independentes que conversam por HTTP:
+A aplicação é dividida em um **frontend estático modular** (`public/`) e uma **API REST em Node.js/TypeScript** (`src/`) estruturada em camadas:
 
-```
- NAVEGADOR                              SERVIDOR (Node, porta 3000)
- ┌──────────────────┐   HTTP + JSON     ┌───────────────────────────────┐
- │ public/          │ ───────────────▶  │ src/server.ts      rotas      │
- │  index.html      │                   │ src/services/      regras de  │
- │  script.js       │ ◀───────────────  │                    fluxo + API│
- │  style.css       │                   │ src/logica/        estratégias│
- └──────────────────┘                   │ prisma/dev.db      SQLite     │
-                                        └───────────────────────────────┘
+```text
+ NAVEGADOR (public/)                     BACKEND (src/)
+ ┌──────────────────────┐  HTTP + JSON   ┌─────────────────────────────────────────┐
+ │ index.html           │ ─────────────▶ │ app.ts / server.ts (rotas + Zod + HTTP) │
+ │ style.css            │                │   └─ domain/casos-de-uso/               │
+ │ unidades.js          │ ◀───────────── │       └─ domain/logica/ (Strategy)      │
+ │ js/ (ES modules)     │                │   └─ infra/ (Prisma + OpenWeather)      │
+ └──────────────────────┘                └─────────────────────────────────────────┘
 ```
 
-| Parte | Onde | Responsabilidade |
+### Estrutura de pastas e responsabilidades
+
+| Camada / Pasta | Principais arquivos / classes | Responsabilidade |
 |---|---|---|
-| Front | `public/` | HTML, CSS e JavaScript puro. Pergunta à API e desenha a resposta |
-| Rotas | `src/server.ts` | Define os endpoints REST e responde em JSON |
-| Fluxo principal | `src/services/CardService.ts` | Orquestra clima, regra e banco |
-| Clima externo | `src/services/WeatherService.ts` | Cliente da API OpenWeather (endpoint `forecast`) |
-| Regras | `src/logica/` | Padrão Strategy (veja abaixo) |
-| Dados | `prisma/` | Schema, migrations e seed (tabelas `Atividade`, `Card`, `Historico`) |
+| **Apresentação** (`public/`) | `index.html`, `style.css`, `unidades.js`, `js/api.js`, `js/render.js`, `js/modais.js`, `js/main.js` | Interface web modular em ES modules; consome a API e renderiza os dados de forma segura (`textContent`) |
+| **Entrada HTTP** (`src/`) | `app.ts`, `main.ts`, `server.ts`, `middlewares/errorHandler.ts`, `schemas/cardSchemas.ts` | Configuração do Express, validação de payloads com Zod, composição de dependências e mapeamento de erros |
+| **Casos de Uso** (`src/domain/casos-de-uso/`) | `CriarCard`, `AtualizarCard`, `ExcluirCard`, `ListarAtividades`, `ListarCards`, `ObterPrevisaoDoCard` | Orquestração das regras de aplicação usando interfaces do domínio |
+| **Lógica / Strategy** (`src/domain/logica/`) | `IEstrategia`, `EstrategiaCorrer`, `EstrategiaPraia`, `EstrategiaPiquenique`, `SeletorDeEstrategia`, `EstrategiaNaoRegistradaError` | Avaliação climática desacoplada por atividade e seleção via *registry* (`Map`) |
+| **Portas e Erros** (`src/domain/`) | `CardRepository`, `AtividadeRepository`, `HistoricoRepository`, `UnidadeDeTrabalho`, `ProvedorClima`, `ErrosDeDominio.ts` | Contratos de persistência/clima e erros tipados de domínio |
+| **Infraestrutura** (`src/infra/`) | `OpenWeatherClient`, `PrismaCardRepository`, `PrismaAtividadeRepository`, `PrismaHistoricoRepository`, `PrismaUnidadeDeTrabalho` | Integração HTTP com OpenWeather e persistência transacional com Prisma + SQLite |
+| **Banco de Dados** (`prisma/`) | `schema.prisma`, `seed.ts`, `migrations/` | Modelagem e carga inicial das tabelas `Atividade`, `Card` e `Historico` |
 
-### Padrão Strategy
+### Padrão Strategy + Registry
 
-- **Contrato:** `IEstrategia` (`src/logica/IEstrategia.ts`), com o método `avaliar(clima)`.
-- **Estratégias:** `EstrategiaCorrer`, `EstrategiaPraia` e `EstrategiaPiquenique` (`EstrategiasConcretas.ts`), uma classe por atividade.
-- **Escolha da estratégia:** `TradutorClima` recebe o nome da atividade e devolve o resultado da estratégia correspondente.
+- **Contrato:** `IEstrategia` (`src/domain/logica/IEstrategia.ts`) define `avaliar(clima: CondicoesClimaticas): ResultadoAvaliacao`, retornando `{ apropriado, motivo }`.
+- **Implementações:** `EstrategiaCorrer`, `EstrategiaPraia` e `EstrategiaPiquenique` (`src/domain/logica/EstrategiasConcretas.ts`).
+- **Registry:** `SeletorDeEstrategia` (`src/domain/logica/SeletorDeEstrategia.ts`) mapeia a `chave` estável da atividade (`correr`, `praia`, `piquenique`) para sua instância de `IEstrategia`.
+
+> Para mais detalhes sobre as decisões arquiteturais do projeto, consulte [docs/adr/0001-arquitetura-camadas-e-strategy-registry.md](docs/adr/0001-arquitetura-camadas-e-strategy-registry.md).
 
 ---
 
-## Como rodar
+## Como rodar do zero
 
 ### Pré-requisitos
-- Node.js 18 ou superior
-- NPM
-- Uma chave de API gratuita da **OpenWeather** (veja o passo 3 para registrar)
+
+- **Node.js** 18 ou superior (recomendado Node 22+)
+- **NPM**
+- Uma chave gratuita da **OpenWeather**
 
 ### Passo a passo
 
 1. **Clone o repositório**
    ```bash
-   git clone https://github.com/<seu-usuario>/ClimaStrategy.git
+   git clone [https://github.com/brunasurur1/ClimaStrategy.git](https://github.com/brunasurur1/ClimaStrategy.git)
    cd ClimaStrategy
    ```
 
@@ -80,51 +84,75 @@ Dois programas independentes que conversam por HTTP:
    npm install
    ```
 
-3. **Registre uma chave na OpenWeather e configure o `.env`**
+3. **Configure as variáveis de ambiente (`.env`)**
 
-   A aplicação consulta a API da OpenWeather e **não funciona sem uma chave própria**.
+   Crie uma conta gratuita em <https://home.openweathermap.org/users/sign_up> e gere uma chave em <https://home.openweathermap.org/api_keys>.
 
-   1. Crie uma conta gratuita em **https://home.openweathermap.org/users/sign_up**
-   2. Depois do login, copie a chave na página **https://home.openweathermap.org/api_keys** (aba *API keys*)
-   3. Copie o arquivo de exemplo:
-      ```bash
-      cp .env.example .env
-      ```
-      No Windows (PowerShell): `copy .env.example .env`
-   4. Abra o `.env` e troque `cole_sua_chave_aqui` pela chave copiada.
+   Copie o arquivo `.env.example` para `.env`:
+   - **Linux / macOS / Git Bash:**
+     ```bash
+     cp .env.example .env
+     ```
+   - **Windows (PowerShell):**
+     ```powershell
+     Copy-Item .env.example .env
+     ```
 
-   > Chaves novas podem levar um tempo até serem ativadas. Se a API responder erro de chave inválida logo após o registro, aguarde e tente de novo.
-   >
-   > O `.env` nunca deve ser commitado.
+   Abra o `.env` e preencha sua chave:
+   ```env
+   DATABASE_URL="file:./dev.db"
+   OPENWEATHER_API_KEY="sua_chave_openweather_aqui"
+   ```
 
-4. **Crie o banco e as atividades iniciais**
+   > Chaves recém-criadas na OpenWeather podem levar alguns minutos para serem ativadas. Nunca versione o arquivo `.env`.
+
+4. **Execute as migrations e popule as atividades iniciais**
    ```bash
    npx prisma migrate dev
    npx prisma db seed
    ```
-   O seed pode ser executado mais de uma vez sem duplicar atividades.
 
-5. **Inicie o backend**
+5. **Inicie o servidor**
    ```bash
    npm run dev
    ```
-   O servidor roda em `http://localhost:3000`.
+   O backend sobe em `http://localhost:3000`.
 
-6. **Abra o front**
-   Abra `public/index.html` no navegador (duplo clique ou extensão Live Server). O backend precisa estar rodando.
+6. **Abra o frontend**
+   Abra o arquivo `public/index.html` no navegador (diretamente ou via Live Server) com o backend em execução.
 
 ---
 
-## API
+## Como rodar os testes e verificações
 
-| Método | Rota | Descrição | Respostas |
+O projeto utiliza **Vitest** dividido em três suítes (`unit`, `integration` e `frontend`), além de verificação de tipos e lint:
+
+```bash
+# Executar todas as suítes de teste (unitários, integração e frontend)
+npm test
+
+# Executar apenas uma suíte específica
+npm run test:unit
+npm run test:integration
+npm run test:frontend
+
+# Verificar tipagem TypeScript e regras do ESLint
+npm run typecheck
+npm run lint
+```
+
+---
+
+## Endpoints da API
+
+| Método | Rota | Descrição | Status HTTP |
 |---|---|---|---|
-| `GET` | `/atividades` | Lista as atividades (popula o select) | 200 |
-| `GET` | `/cards` | Lista os cards salvos, do mais recente ao mais antigo | 200 |
-| `POST` | `/cards` | Cria um card. Body: `{ "cidade": "...", "atividadeId": "..." }` | 201, 400, 500 |
-| `PUT` | `/cards/:id` | Atualiza o clima de um card (sem body) | 200, 404, 500 |
-| `DELETE` | `/cards/:id` | Remove um card e registra no histórico | 204, 404, 500 |
-| `GET` | `/cards/:id/forecast` | Previsão de 5 dias com a frase da estratégia por dia | 200, 404, 500 |
+| `GET` | `/atividades` | Lista as atividades cadastradas | `200` |
+| `GET` | `/cards` | Lista os cards salvos, do mais recente ao mais antigo | `200` |
+| `POST` | `/cards` | Cria ou atualiza um card (`{ "cidade": "...", "atividadeId": "..." }`) | `201`, `400`, `404`, `502` |
+| `PUT` | `/cards/:id` | Atualiza as condições climáticas de um card existente | `200`, `404`, `502` |
+| `DELETE` | `/cards/:id` | Exclui um card e registra a operação no histórico | `204`, `404` |
+| `GET` | `/cards/:id/forecast` | Retorna a previsão de 5 dias com o veredito da estratégia para cada dia | `200`, `404`, `502` |
 
 ---
 
@@ -146,9 +174,4 @@ então não precisam de chave real nem de internet.
 
 ## Limitações conhecidas e próximos passos
 
-O trabalho de melhoria está dividido em issues, em quatro fases:
-
-1. **Fundação:** segurança da chave de API, build, testes unitários e de integração.
-2. **Domínio:** correção de bugs do clima, tipo único de dados e estratégias que retornam dados em vez de texto.
-3. **Arquitetura:** separação em camadas (portas e adaptadores), casos de uso e tratamento de erros.
-4. **Front e documentação:** front modular e seguro, e documentação alinhada ao código.
+Este projeto está licenciado sob a licença **MIT** — veja o arquivo [LICENSE](LICENSE) para mais detalhes.

@@ -1,0 +1,286 @@
+const FRASES_POR_ATIVIDADE = {
+  correr: {
+    FAVORAVEL: '🏃‍♂️ Clima perfeito para sua corrida! Aproveite.',
+    CHUVA_FORTE: '🌧️ Melhor evitar: Alta chance de chuva e pista escorregadia.',
+    CALOR_EXCESSIVO:
+      '🥵 Atenção: Calor excessivo! Hidrate-se muito ou corra na esteira.',
+  },
+  praia: {
+    FAVORAVEL: '🏖️ Dia lindo! Não esqueça o protetor solar.',
+    FRIO: '🥶 Está um pouco frio para pegar sol/mar hoje.',
+    CHUVA_FORTE: '☁️ O tempo está fechando. Risco de perder a viagem.',
+  },
+  piquenique: {
+    FAVORAVEL: '🧺 O parque espera por você! Ótimo clima.',
+    VENTO_FORTE: '🌬️ Vento muito forte! Vai ser difícil segurar as toalhas.',
+    CHUVA_FORTE: '☔ Risco de chuva. Piquenique em local coberto seria melhor.',
+  },
+};
+
+const DESCRICAO_MOTIVO = {
+  FAVORAVEL: 'Motivo: Condições climáticas favoráveis.',
+  CHUVA_FORTE: 'Motivo: Probabilidade de chuva acima do limite.',
+  CALOR_EXCESSIVO: 'Motivo: Temperatura acima do limite.',
+  FRIO: 'Motivo: Temperatura abaixo do limite.',
+  VENTO_FORTE: 'Motivo: Velocidade do vento acima do limite.',
+};
+
+const VISUAL_POR_MOTIVO = {
+  FAVORAVEL: {
+    classe: 'clima-sol',
+    imagem: 'https://cdn-icons-png.flaticon.com/512/869/869869.png',
+  },
+  CHUVA_FORTE: {
+    classe: 'clima-chuva',
+    imagem: 'https://cdn-icons-png.flaticon.com/512/4088/4088981.png',
+  },
+  FRIO: {
+    classe: 'clima-frio',
+    imagem: 'https://cdn-icons-png.flaticon.com/512/414/414927.png',
+  },
+  VENTO_FORTE: {
+    classe: 'clima-frio',
+    imagem: 'https://cdn-icons-png.flaticon.com/512/414/414927.png',
+  },
+  CALOR_EXCESSIVO: {
+    classe: 'clima-sol',
+    imagem: 'https://cdn-icons-png.flaticon.com/512/869/869869.png',
+  },
+};
+
+const VISUAL_PADRAO = {
+  classe: 'clima-frio',
+  imagem: 'https://cdn-icons-png.flaticon.com/512/414/414927.png',
+};
+
+function normalizarAtividade(nome) {
+  const chave = (nome || '').toLowerCase();
+  if (chave === 'praia/piscina') return 'praia';
+  return chave;
+}
+
+export function traduzirMotivo(atividadeNome, motivo) {
+  const frasesAtividade =
+    FRASES_POR_ATIVIDADE[normalizarAtividade(atividadeNome)];
+  const frase = frasesAtividade?.[motivo];
+  return frase || motivo;
+}
+
+export function formatarTemperatura(celsius, unidade = 'C') {
+  if (unidade === 'F' && typeof globalThis.celsiusParaFahrenheit === 'function') {
+    return `${globalThis.celsiusParaFahrenheit(celsius).toFixed(1)}°F`;
+  }
+  return `${celsius.toFixed(1)}°C`;
+}
+
+function criarItemMetrica(rotulo, valor, destacarValor = false) {
+  const li = document.createElement('li');
+  const strong = document.createElement('strong');
+
+  if (destacarValor) {
+    const span = document.createElement('span');
+    span.textContent = `${rotulo} `;
+    strong.textContent = valor;
+    li.append(span, strong);
+  } else {
+    strong.textContent = `${rotulo} `;
+    li.appendChild(strong, document.createTextNode(valor));
+  }
+
+  return li;
+}
+
+export function renderizarOpcoesAtividades(selectEl, atividades) {
+  selectEl.replaceChildren();
+
+  for (const ativ of atividades) {
+    const option = document.createElement('option');
+    option.value = ativ.id;
+    option.textContent = ativ.nome;
+    selectEl.appendChild(option);
+  }
+}
+
+export function renderizarMensagemLista(containerEl, mensagem) {
+  const p = document.createElement('p');
+  p.style.color = '#fff';
+  p.style.gridColumn = '1/-1';
+  p.style.textAlign = 'center';
+  p.textContent = mensagem;
+  containerEl.replaceChildren(p);
+}
+
+export function criarElementoCard(
+  card,
+  {
+    unidadeTemperatura = 'C',
+    onAtualizar = () => {},
+    onExcluir = () => {},
+    onAbrirPrevisao = () => {},
+  } = {},
+) {
+  const condicaoBruta =
+    typeof card.condicaoAtual === 'string' ? card.condicaoAtual.trim() : '';
+  const ehMotivoConhecido = Object.prototype.hasOwnProperty.call(
+    DESCRICAO_MOTIVO,
+    condicaoBruta,
+  );
+  const visual =
+    (ehMotivoConhecido && VISUAL_POR_MOTIVO[condicaoBruta]) || VISUAL_PADRAO;
+
+  const cardDiv = document.createElement('div');
+  cardDiv.className = `card ${visual.classe}`;
+  cardDiv.id = `card-${card.id}`;
+
+  const img = document.createElement('img');
+  img.src = visual.imagem;
+  img.alt = 'Ícone Clima';
+  img.className = 'icone-clima-img';
+
+  const cardBody = document.createElement('div');
+  cardBody.className = 'card-body';
+  cardBody.style.cursor = 'pointer';
+  cardBody.addEventListener('click', () => onAbrirPrevisao(card));
+
+  const cardHeader = document.createElement('div');
+  cardHeader.className = 'card-header';
+  const headerInfo = document.createElement('div');
+
+  const titulo = document.createElement('h3');
+  titulo.textContent = card.cidade;
+
+  const atividadeSpan = document.createElement('span');
+  atividadeSpan.className = 'atividade';
+  atividadeSpan.textContent = card.atividade.nome;
+
+  headerInfo.append(titulo, atividadeSpan);
+  cardHeader.appendChild(headerInfo);
+
+  const condicaoClasse = !ehMotivoConhecido
+    ? 'neutro'
+    : condicaoBruta === 'FAVORAVEL'
+      ? 'apropriado'
+      : 'inapropriado';
+
+  const condicaoDiv = document.createElement('div');
+  condicaoDiv.className = `card-condicao ${condicaoClasse}`;
+
+  const fraseDiv = document.createElement('div');
+  fraseDiv.className = 'frase-condicao';
+  fraseDiv.textContent = condicaoBruta
+    ? traduzirMotivo(card.atividade.nome, condicaoBruta)
+    : 'Recomendação climática indisponível.';
+  condicaoDiv.appendChild(fraseDiv);
+
+  if (ehMotivoConhecido) {
+    const motivoDiv = document.createElement('div');
+    motivoDiv.className = 'card-motivo';
+    motivoDiv.textContent = DESCRICAO_MOTIVO[condicaoBruta];
+    condicaoDiv.appendChild(motivoDiv);
+  }
+
+  const listaInfo = document.createElement('ul');
+  listaInfo.className = 'card-info';
+  listaInfo.append(
+    criarItemMetrica(
+      '🌡️ Temperatura:',
+      formatarTemperatura(card.temperatura, unidadeTemperatura),
+    ),
+    criarItemMetrica('💧 Umidade:', `${card.umidade.toFixed(0)}%`),
+    criarItemMetrica('💨 Vento:', `${card.velocidadeVento.toFixed(1)} km/h`),
+    criarItemMetrica(
+      '☔ Chuva:',
+      `${card.precipitacaoProbabilidade.toFixed(0)}%`,
+    ),
+  );
+
+  cardBody.append(cardHeader, condicaoDiv, listaInfo);
+
+  const cardActions = document.createElement('div');
+  cardActions.className = 'card-actions';
+
+  const btnAtualizar = document.createElement('button');
+  btnAtualizar.type = 'button';
+  btnAtualizar.className = 'btn-atualizar';
+  btnAtualizar.textContent = 'Atualizar';
+  btnAtualizar.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onAtualizar(card.id, btnAtualizar);
+  });
+
+  const btnExcluir = document.createElement('button');
+  btnExcluir.type = 'button';
+  btnExcluir.className = 'btn-excluir';
+  btnExcluir.textContent = 'Excluir';
+  btnExcluir.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onExcluir(card.id);
+  });
+
+  cardActions.append(btnAtualizar, btnExcluir);
+  cardDiv.append(img, cardBody, cardActions);
+
+  return cardDiv;
+}
+
+export function criarElementoPrevisaoDia(
+  item,
+  atividadeNome,
+  unidadeTemperatura = 'C',
+) {
+  const { dadosClima, resultado, data } = item;
+
+  const div = document.createElement('div');
+  div.className = 'previsao-dia';
+
+  let dataTexto = new Date(data).toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  dataTexto = dataTexto.charAt(0).toUpperCase() + dataTexto.slice(1);
+
+  const cabecalho = document.createElement('div');
+  cabecalho.style.display = 'flex';
+  cabecalho.style.justifyContent = 'space-between';
+  cabecalho.style.alignItems = 'center';
+  cabecalho.style.marginBottom = '10px';
+
+  const h4 = document.createElement('h4');
+  h4.style.margin = '0';
+  h4.style.fontSize = '1.1em';
+  h4.style.color = '#80D0C7';
+  h4.textContent = `📅 ${dataTexto}`;
+  cabecalho.appendChild(h4);
+
+  const condicaoClasse = resultado.apropriado ? 'apropriado' : 'inapropriado';
+  const condicaoDiv = document.createElement('div');
+  condicaoDiv.className = `card-condicao ${condicaoClasse}`;
+  condicaoDiv.style.marginBottom = '10px';
+  condicaoDiv.textContent = traduzirMotivo(atividadeNome, resultado.motivo);
+
+  const lista = document.createElement('ul');
+  lista.className = 'card-info';
+  lista.style.border = 'none';
+  lista.style.padding = '0';
+  lista.append(
+    criarItemMetrica(
+      '🌡️ Temperatura:',
+      formatarTemperatura(dadosClima.temperatura, unidadeTemperatura),
+      true,
+    ),
+    criarItemMetrica(
+      '☔ Chance de Chuva:',
+      `${dadosClima.probabilidadeChuva.toFixed(0)}%`,
+      true,
+    ),
+    criarItemMetrica(
+      '💨 Vento:',
+      `${dadosClima.velocidadeVento.toFixed(1)} km/h`,
+      true,
+    ),
+  );
+
+  div.append(cabecalho, condicaoDiv, lista);
+  return div;
+}

@@ -267,6 +267,13 @@ h2 {
   border: 1px solid rgba(255, 71, 87, 0.6);
 }
 
+/* Cards antigos (pré issue #7), sem motivo reconhecido: visual neutro */
+.card-condicao.neutro {
+  background-color: rgba(149, 165, 166, 0.35); /* Cinza vidro */
+  color: #fff;
+  border: 1px solid rgba(149, 165, 166, 0.6);
+}
+
 /* Informações */
 .card-info li {
   margin-bottom: 10px;
@@ -612,4 +619,40 @@ h2 {
 @keyframes fadeOverlay {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+
+/* Botão de unidade (°C/°F): mesmo estilo do botão Consultar */
+.unidade-toggle {
+  display: flex;
+  justify-content: flex-end;
+  margin: -10px 0 15px;
+}
+
+.unidade-toggle button {
+  padding: 8px 18px;
+  background: linear-gradient(135deg, #00C6FF 0%, #0072FF 100%);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.95em;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+}
+
+.unidade-toggle button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 114, 255, 0.6);
+  filter: brightness(1.1);
+}
+/* Motivo da recomendação climática */
+.card-motivo {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid currentColor;
+  font-size: 0.85em;
+  font-weight: 400;
+  line-height: 1.4;
 }
