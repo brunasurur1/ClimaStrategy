@@ -119,7 +119,9 @@ A aplicação é dividida em um **frontend estático modular** (`public/`) e uma
    O backend sobe em `http://localhost:3000`.
 
 6. **Abra o frontend**
-   Abra o arquivo `public/index.html` no navegador (diretamente ou via Live Server) com o backend em execução.
+   Com o `npm run dev` rodando, acesse **`http://localhost:3000`** no navegador. O próprio servidor entrega a página da pasta `public/`.
+
+   > ⚠️ Não abra o `public/index.html` direto pelo explorador de arquivos (duplo clique): o navegador bloqueia os módulos ES nesse modo e a página fica sem dados.
 
 ---
 
