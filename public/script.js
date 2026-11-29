@@ -1,5 +1,3 @@
-import { celsiusParaFahrenheit } from './unidades.js';
-
 // Configuração da API
 const API_URL = 'http://localhost:3000';
 
@@ -201,12 +199,16 @@ async function handleCriarCard(e) {
       body: JSON.stringify({ cidade, atividadeId }),
     });
 
-    if (!res.ok) throw new Error('Erro ao criar.');
+    if (!res.ok) {
+      const dados = await res.json().catch(() => ({}));
+      throw new Error(dados.message || `Erro ${res.status} ao criar.`);
+    }
     
     inputCidade.value = '';
     carregarCards();
   } catch (error) {
-    mostrarErroModal(inputCidade.value);
+    console.error('Erro ao criar card:', error);
+    mostrarErroModal(inputCidade.value, error.message);
   } finally {
     btn.textContent = textoOriginal;
     btn.disabled = false;
@@ -394,10 +396,11 @@ function fecharModal() {
   modalOverlay.style.display = 'none';
 }
 
-function mostrarErroModal(cidadeBuscada) {
+function mostrarErroModal(cidadeBuscada, detalhe = '') {
   modalErro.style.display = "flex";
   modalTituloErro.textContent = "Cidade Não Localizada";
   modalErroMensagem.textContent = `Não encontramos resultados para “${cidadeBuscada}”. Verifique se o nome está correto e tente novamente.`;
+  if (detalhe) modalErroMensagem.textContent += ` Detalhe técnico: ${detalhe}`;
 }
 
 function fecharErroModal() {
