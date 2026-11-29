@@ -6,6 +6,7 @@ import { prisma } from '../../src/prismaClient';
 import {
   simularClima,
   simularCidadeInexistente,
+  simularFalhaOpenWeather,
   simularPrevisao,
 } from './weatherMock';
 
@@ -189,8 +190,6 @@ describe('POST /cards', () => {
       chuva: 0.2,
     });
 
-    // Executa a transação real, mas faz o card.create falhar depois que o
-    // remover do card antigo já rodou dentro da transação.
     const transacaoReal = prisma.$transaction.bind(prisma);
     vi.spyOn(prisma, '$transaction').mockImplementationOnce((arg: any) =>
       transacaoReal(async (tx: any) => {
@@ -223,7 +222,6 @@ describe('POST /cards', () => {
     expect(resposta.status).toBe(500);
     expect(mock.isDone()).toBe(true);
 
-    // O card antigo sobrevive ao rollback e nenhum histórico foi gravado.
     const cardPreservado = await prisma.card.findUnique({
       where: { id: cardAntigo.id },
     });
@@ -242,10 +240,22 @@ describe('POST /cards', () => {
     });
 
     expect(resposta.status).toBe(400);
-    expect(resposta.body.message).toBe(
-      'Cidade e atividadeId são obrigatórios.',
-    );
+    expect(resposta.body.message).toBe('Cidade é obrigatória.');
 
+    expect(await prisma.card.count()).toBe(0);
+  });
+
+  it('retorna status 400 quando a cidade contém apenas espaços em branco', async () => {
+    const atividade = await prisma.atividade.findUniqueOrThrow({
+      where: { nome: 'Correr' },
+    });
+
+    const resposta = await request(app).post('/cards').send({
+      cidade: '   ',
+      atividadeId: atividade.id,
+    });
+
+    expect(resposta.status).toBe(400);
     expect(await prisma.card.count()).toBe(0);
   });
 
@@ -258,13 +268,13 @@ describe('POST /cards', () => {
     expect(await prisma.card.count()).toBe(0);
   });
 
-  it('retorna status 500 para uma atividade inexistente', async () => {
+  it('retorna status 404 para uma atividade inexistente', async () => {
     const resposta = await request(app).post('/cards').send({
       cidade: 'São Paulo',
       atividadeId: 'atividade-inexistente',
     });
 
-    expect(resposta.status).toBe(500);
+    expect(resposta.status).toBe(404);
     expect(resposta.body.message).toBe('Atividade não encontrada.');
 
     expect(await prisma.card.count()).toBe(0);
@@ -294,7 +304,7 @@ describe('POST /cards', () => {
     });
   });
 
-  it('caracteriza o erro atual para cidade inexistente', async () => {
+  it('retorna status 404 para cidade inexistente', async () => {
     const atividade = await prisma.atividade.findUniqueOrThrow({
       where: { nome: 'Correr' },
     });
@@ -307,7 +317,28 @@ describe('POST /cards', () => {
     });
 
     expect(mock.isDone()).toBe(true);
-    expect(resposta.status).toBe(500);
+    expect(resposta.status).toBe(404);
+    expect(resposta.body.message).toBe('Cidade não encontrada.');
+    expect(await prisma.card.count()).toBe(0);
+  });
+
+  it('retorna status 502 quando a OpenWeather está indisponível', async () => {
+    const atividade = await prisma.atividade.findUniqueOrThrow({
+      where: { nome: 'Correr' },
+    });
+
+    const mock = simularFalhaOpenWeather('São Paulo');
+
+    const resposta = await request(app).post('/cards').send({
+      cidade: 'São Paulo',
+      atividadeId: atividade.id,
+    });
+
+    expect(mock.isDone()).toBe(true);
+    expect(resposta.status).toBe(502);
+    expect(resposta.body.message).toBe(
+      'Serviço de clima temporariamente indisponível.',
+    );
     expect(await prisma.card.count()).toBe(0);
   });
 });
@@ -448,11 +479,11 @@ describe('PUT /cards/:id', () => {
   it('preserva os dados do card quando a OpenWeather falha', async () => {
     const card = await criarCardTeste();
 
-    const mock = simularCidadeInexistente('São Paulo');
+    const mock = simularFalhaOpenWeather('São Paulo');
 
     const resposta = await request(app).put(`/cards/${card.id}`);
 
-    expect(resposta.status).toBe(500);
+    expect(resposta.status).toBe(502);
     expect(mock.isDone()).toBe(true);
 
     const cardPreservado = await prisma.card.findUniqueOrThrow({
@@ -501,10 +532,7 @@ describe('DELETE /cards/:id', () => {
     });
   });
 
-  // Falha conhecida: atualmente a API retorna status 500
-  // ao tentar excluir um card inexistente.
-  // Após a correção, substituir it.fails por it.
-  it.fails('retorna status 404 para um card inexistente', async () => {
+  it('retorna status 404 para um card inexistente', async () => {
     const resposta = await request(app).delete('/cards/card-inexistente');
 
     expect(resposta.status).toBe(404);
@@ -595,16 +623,16 @@ describe('GET /cards/:id/forecast', () => {
     expect(resposta.body.message).toBe('Card não encontrado.');
   });
 
-  it('retorna status 500 quando a OpenWeather falha', async () => {
+  it('retorna status 502 quando a OpenWeather falha', async () => {
     const card = await criarCardTeste();
 
-    const mock = simularCidadeInexistente('São Paulo');
+    const mock = simularFalhaOpenWeather('São Paulo');
 
     const resposta = await request(app).get(`/cards/${card.id}/forecast`);
 
-    expect(resposta.status).toBe(500);
+    expect(resposta.status).toBe(502);
     expect(resposta.body.message).toBe(
-      'Não foi possível obter a previsão futura.',
+      'Serviço de clima temporariamente indisponível.',
     );
 
     expect(mock.isDone()).toBe(true);
@@ -612,10 +640,10 @@ describe('GET /cards/:id/forecast', () => {
 });
 
 // ======================================================
-// FALHAS CONHECIDAS DA API
+// COMPORTAMENTOS CONSOLIDADOS DA API
 // ======================================================
 
-describe('Falhas conhecidas da API', () => {
+describe('Comportamentos consolidados da API', () => {
   it('CREATE deve registrar o ID real do card no histórico', async () => {
     const atividade = await prisma.atividade.findUniqueOrThrow({
       where: { nome: 'Correr' },
@@ -641,27 +669,22 @@ describe('Falhas conhecidas da API', () => {
     expect(historico.entidadeId).toBe(resposta.body.id);
   });
 
-  // Atualmente retorna 500 em vez de 404.
-  it.fails(
-    'POST deve retornar status 404 para cidade inexistente',
-    async () => {
-      const atividade = await prisma.atividade.findUniqueOrThrow({
-        where: { nome: 'Correr' },
-      });
+  it('POST deve retornar status 404 para cidade inexistente', async () => {
+    const atividade = await prisma.atividade.findUniqueOrThrow({
+      where: { nome: 'Correr' },
+    });
 
-      const mock = simularCidadeInexistente('CidadeInexistente');
+    const mock = simularCidadeInexistente('CidadeInexistente');
 
-      const resposta = await request(app).post('/cards').send({
-        cidade: 'CidadeInexistente',
-        atividadeId: atividade.id,
-      });
+    const resposta = await request(app).post('/cards').send({
+      cidade: 'CidadeInexistente',
+      atividadeId: atividade.id,
+    });
 
-      expect(mock.isDone()).toBe(true);
-      expect(resposta.status).toBe(404);
-    },
-  );
+    expect(mock.isDone()).toBe(true);
+    expect(resposta.status).toBe(404);
+  });
 
-  // Agora o forecast reflete a estratégia de cada dia (issue #7).
   it('forecast deve indicar apropriado false em condições desfavoráveis', async () => {
     const card = await criarCardTeste();
 

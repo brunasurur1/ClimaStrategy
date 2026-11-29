@@ -201,14 +201,16 @@ async function handleCriarCard(e) {
 
     if (!res.ok) {
       const dados = await res.json().catch(() => ({}));
-      throw new Error(dados.message || `Erro ${res.status} ao criar.`);
+      const erroHttp = new Error(dados.message || `Erro ${res.status} ao criar.`);
+      erroHttp.status = res.status;
+      throw erroHttp;
     }
-    
+
     inputCidade.value = '';
     carregarCards();
   } catch (error) {
     console.error('Erro ao criar card:', error);
-    mostrarErroModal(inputCidade.value, error.message);
+    mostrarErroModal(cidade, error);
   } finally {
     btn.textContent = textoOriginal;
     btn.disabled = false;
@@ -396,11 +398,35 @@ function fecharModal() {
   modalOverlay.style.display = 'none';
 }
 
-function mostrarErroModal(cidadeBuscada, detalhe = '') {
-  modalErro.style.display = "flex";
-  modalTituloErro.textContent = "Cidade Não Localizada";
-  modalErroMensagem.textContent = `Não encontramos resultados para “${cidadeBuscada}”. Verifique se o nome está correto e tente novamente.`;
-  if (detalhe) modalErroMensagem.textContent += ` Detalhe técnico: ${detalhe}`;
+function mostrarErroModal(cidadeBuscada, erro) {
+  const status = erro && typeof erro === 'object' ? erro.status : undefined;
+  const detalhe = erro instanceof Error ? erro.message : String(erro || '');
+
+  modalErro.style.display = 'flex';
+
+  if (status === 404) {
+    modalTituloErro.textContent = 'Cidade Não Localizada';
+    modalErroMensagem.textContent = `Não encontramos resultados para “${cidadeBuscada}”. Verifique se o nome está correto e tente novamente.`;
+    return;
+  }
+
+  if (status === 502 || status === undefined) {
+    modalTituloErro.textContent = 'Serviço Indisponível';
+    modalErroMensagem.textContent =
+      'O serviço de clima está temporariamente indisponível. Tente novamente em alguns instantes.';
+    return;
+  }
+
+  if (status === 400) {
+    modalTituloErro.textContent = 'Dados Inválidos';
+    modalErroMensagem.textContent =
+      detalhe || 'Verifique os dados informados e tente novamente.';
+    return;
+  }
+
+  modalTituloErro.textContent = 'Erro ao Criar Card';
+  modalErroMensagem.textContent =
+    detalhe || 'Ocorreu um erro inesperado ao criar o card.';
 }
 
 function fecharErroModal() {
