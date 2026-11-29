@@ -42,11 +42,11 @@ describe('ObterPrevisaoDoCard', () => {
       { ...dadosDeClima(35), data: '2026-11-30 12:00:00' },
     ];
 
-    const resultados = await caso.executar(card.id);
+    const { dias } = await caso.executar(card.id);
 
     const seletor = new SeletorDeEstrategia();
-    expect(resultados).toHaveLength(2);
-    resultados.forEach((r, i) => {
+    expect(dias).toHaveLength(2);
+    dias.forEach((r, i) => {
       const esperado = seletor.processar('correr', clima.previsao[i]);
       expect(r.data).toBe(clima.previsao[i].data);
       expect(r.dadosClima).toEqual(clima.previsao[i]);
@@ -55,6 +55,31 @@ describe('ObterPrevisaoDoCard', () => {
         motivo: esperado.motivo,
       });
     });
+  });
+
+  it('recomenda o primeiro dia apropriado da previsão', async () => {
+    const { caso, clima, card } = await montar();
+    // Dia 1 reprova por calor (correr: temp > 30); dia 2 é apropriado.
+    clima.previsao = [
+      { ...dadosDeClima(35), data: '2026-11-29 12:00:00' },
+      { ...dadosDeClima(20), data: '2026-11-30 12:00:00' },
+    ];
+
+    const { recomendado } = await caso.executar(card.id);
+
+    expect(recomendado).toEqual({ data: '2026-11-30 12:00:00' });
+  });
+
+  it('não recomenda nenhum dia quando nenhum é apropriado', async () => {
+    const { caso, clima, card } = await montar();
+    clima.previsao = [
+      { ...dadosDeClima(35), data: '2026-11-29 12:00:00' },
+      { ...dadosDeClima(40), data: '2026-11-30 12:00:00' },
+    ];
+
+    const { recomendado } = await caso.executar(card.id);
+
+    expect(recomendado).toBeNull();
   });
 
   it('lança erro quando o card não existe', async () => {

@@ -8,6 +8,8 @@ import {
   simularCidadeInexistente,
   simularFalhaOpenWeather,
   simularPrevisao,
+  simularPrevisaoComMelhorDia,
+  simularPrevisaoSemDiaBom,
 } from './weatherMock';
 
 const app = createApp();
@@ -559,7 +561,7 @@ describe('GET /cards/:id/forecast', () => {
     const resposta = await request(app).get(`/cards/${card.id}/forecast`);
 
     expect(resposta.status).toBe(200);
-    expect(resposta.body).toHaveLength(3);
+    expect(resposta.body.dias).toHaveLength(3);
     expect(mock.isDone()).toBe(true);
   });
 
@@ -572,14 +574,14 @@ describe('GET /cards/:id/forecast', () => {
 
     expect(resposta.status).toBe(200);
 
-    expect(resposta.body[0].dadosClima).toMatchObject({
+    expect(resposta.body.dias[0].dadosClima).toMatchObject({
       temperatura: 25,
       umidade: 60,
       velocidadeVento: 18,
       probabilidadeChuva: 10,
     });
 
-    expect(resposta.body[1].dadosClima).toMatchObject({
+    expect(resposta.body.dias[1].dadosClima).toMatchObject({
       temperatura: 32,
       umidade: 80,
       velocidadeVento: 36,
@@ -598,21 +600,48 @@ describe('GET /cards/:id/forecast', () => {
 
     expect(resposta.status).toBe(200);
 
-    expect(resposta.body[0].resultado).toEqual({
+    expect(resposta.body.dias[0].resultado).toEqual({
       apropriado: true,
       motivo: 'FAVORAVEL',
     });
 
-    expect(resposta.body[1].resultado).toEqual({
+    expect(resposta.body.dias[1].resultado).toEqual({
       apropriado: false,
       motivo: 'CHUVA_FORTE',
     });
 
-    expect(resposta.body[2].resultado).toEqual({
+    expect(resposta.body.dias[2].resultado).toEqual({
       apropriado: false,
       motivo: 'CALOR_EXCESSIVO',
     });
 
+    expect(mock.isDone()).toBe(true);
+  });
+
+  it('recomenda o dia 3 quando os dias 3 e 5 são apropriados', async () => {
+    const card = await criarCardTeste();
+
+    const mock = simularPrevisaoComMelhorDia('São Paulo');
+
+    const resposta = await request(app).get(`/cards/${card.id}/forecast`);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.dias).toHaveLength(5);
+    expect(resposta.body.recomendado).toEqual({
+      data: '2026-12-03 12:00:00',
+    });
+    expect(mock.isDone()).toBe(true);
+  });
+
+  it('não recomenda nenhum dia quando nenhum é apropriado', async () => {
+    const card = await criarCardTeste();
+
+    const mock = simularPrevisaoSemDiaBom('São Paulo');
+
+    const resposta = await request(app).get(`/cards/${card.id}/forecast`);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.recomendado).toBeNull();
     expect(mock.isDone()).toBe(true);
   });
 
@@ -694,8 +723,8 @@ describe('Comportamentos consolidados da API', () => {
 
     expect(resposta.status).toBe(200);
     expect(mock.isDone()).toBe(true);
-    expect(resposta.body).toHaveLength(3);
+    expect(resposta.body.dias).toHaveLength(3);
 
-    expect(resposta.body[1].resultado.apropriado).toBe(false);
+    expect(resposta.body.dias[1].resultado.apropriado).toBe(false);
   });
 });
