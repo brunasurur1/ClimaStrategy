@@ -25,7 +25,7 @@ export class OpenWeatherClient implements ProvedorClima {
   private readonly apiKey: string;
   private readonly baseUrl = 'https://api.openweathermap.org/data/2.5/forecast';
 
-  constructor() {
+  constructor(private readonly timeoutMs: number = TIMEOUT_MS) {
     if (!process.env.OPENWEATHER_API_KEY) {
       throw new Error('API Key do OpenWeather não configurada no .env');
     }
@@ -84,12 +84,15 @@ export class OpenWeatherClient implements ProvedorClima {
           units: 'metric', // Para temperatura em Celsius
           lang: 'pt_br',
         },
-        timeout: TIMEOUT_MS,
+        timeout: this.timeoutMs,
       });
 
       return resposta.data;
     } catch (error) {
-      console.error('Erro ao consultar OpenWeather:', this.mensagemDeErro(error));
+      console.error(
+        'Erro ao consultar OpenWeather:',
+        this.mensagemDeErro(error),
+      );
 
       if (axios.isAxiosError(error) && error.response?.status === 404) {
         throw new CidadeNaoEncontrada();
