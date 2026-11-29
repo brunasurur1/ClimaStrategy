@@ -1,11 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-const codigoFrontend = readFileSync(
-  resolve(process.cwd(), 'public/script.js'),
-  'utf8',
-);
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+// @ts-expect-error módulo ES em JavaScript puro do frontend
+import { criarElementoCard } from '../../public/js/render.js';
+// @ts-expect-error módulo ES em JavaScript puro do frontend
+import { criarClienteApi } from '../../public/js/api.js';
+// @ts-expect-error módulo ES em JavaScript puro do frontend
+import { criarControladorModais } from '../../public/js/modais.js';
 
 interface CardTeste {
   id: string;
@@ -19,10 +18,6 @@ interface CardTeste {
   precipitacaoProbabilidade: number;
   condicaoAtual?: string | null;
 }
-
-type CriarElementoCard = (card: CardTeste) => HTMLElement;
-
-let criarElementoCard: CriarElementoCard;
 
 const cardBase: CardTeste = {
   id: 'card-teste',
@@ -39,22 +34,11 @@ const cardBase: CardTeste = {
 
 beforeEach(() => {
   document.body.innerHTML = '';
-
-  // Carrega o script real do frontend sem iniciar
-  // as requisições automáticas do DOMContentLoaded.
-  const documentoTeste = {
-    createElement: document.createElement.bind(document),
-    addEventListener: () => {},
-  };
-
-  criarElementoCard = new Function(
-    'document',
-    `${codigoFrontend}\nreturn criarElementoCard;`,
-  )(documentoTeste);
 });
 
 afterEach(() => {
   document.body.innerHTML = '';
+  vi.restoreAllMocks();
 });
 
 function renderizarCard(alteracoes: Partial<CardTeste> = {}): HTMLElement {
@@ -170,4 +154,71 @@ describe('Fallback da recomendação no card', () => {
       expect(card.querySelector('.card-motivo')).toBeNull();
     },
   );
+});
+
+describe('Segurança contra XSS e tratamento de erros no frontend', () => {
+  it('escapa payloads HTML em cidade e condicaoAtual sem criar elementos injetados', () => {
+    const payloadXss = '<img src=x onerror="window.__xss=true">';
+
+    const card = renderizarCard({
+      cidade: payloadXss,
+      condicaoAtual: payloadXss,
+    });
+
+    expect(card.querySelector('h3')?.textContent).toBe(payloadXss);
+    expect(card.querySelector('.frase-condicao')?.textContent).toBe(payloadXss);
+    expect(card.querySelectorAll('img')).toHaveLength(1);
+  });
+
+  it('lança erro quando excluirCard ou atualizarCard recebe resposta !res.ok', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        json: async () => ({ message: 'Card não encontrado.' }),
+      }),
+    );
+
+    const api = criarClienteApi('http://localhost:3000');
+
+    await expect(api.excluirCard('id-inexistente')).rejects.toThrow(
+      'Card não encontrado.',
+    );
+    await expect(api.atualizarCard('id-inexistente')).rejects.toThrow(
+      'Card não encontrado.',
+    );
+  });
+
+  it('exibe mensagem de erro no modal e resolve confirmação com IDs corrigidos', async () => {
+    document.body.innerHTML = `
+      <div id="modal-erro" style="display: none;">
+        <h2 id="modal-erro-titulo"></h2>
+        <p id="modal-erro-mensagem"></p>
+        <button id="modal-erro-close"></button>
+      </div>
+      <div id="modalConfirm" style="display: none;">
+        <h2 id="modalConfirmTitulo"></h2>
+        <p id="modalConfirmMensagem"></p>
+        <button id="btnConfirmCancelar">Cancelar</button>
+        <button id="btnConfirmOk">Excluir</button>
+      </div>
+    `;
+
+    const modais = criarControladorModais();
+    modais.mostrarErro('Erro ao Excluir Card', 'Falha na exclusão.');
+
+    expect(document.getElementById('modal-erro')?.style.display).toBe('flex');
+    expect(document.getElementById('modal-erro-mensagem')?.textContent).toBe(
+      'Falha na exclusão.',
+    );
+
+    const promessaConfirmacao = modais.abrirConfirmacao(
+      'Excluir card',
+      'Deseja continuar?',
+    );
+    (document.getElementById('btnConfirmOk') as HTMLButtonElement).click();
+
+    await expect(promessaConfirmacao).resolves.toBe(true);
+  });
 });
