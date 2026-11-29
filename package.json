@@ -2,22 +2,20 @@
   "name": "climastrategy",
   "version": "1.0.0",
   "main": "dist/server.js",
-  
-"scripts": {
-  "dev": "tsx watch src/server.ts",
-  "build": "tsc",
-  "start": "node dist/server.js",
-  "typecheck": "tsc --noEmit",
-  "lint": "eslint .",
-  "format": "prettier --write src prisma/seed.ts",
-  "format:check": "prettier --check src prisma/seed.ts",
-  "pretest": "prisma generate",
-  "test": "vitest run",
-  "test:unit": "vitest run --project unit",
-  "pretest:integration": "prisma generate",
-  "test:integration": "vitest run --project integration"
-},
-
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write src prisma/seed.ts",
+    "format:check": "prettier --check src prisma/seed.ts",
+    "pretest": "prisma generate",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "pretest:integration": "prisma generate",
+    "test:integration": "vitest run --project integration"
+  },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
@@ -26,7 +24,8 @@
     "axios": "^1.13.2",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
