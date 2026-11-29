@@ -1,3 +1,4 @@
+import { dadosEstaoAntigos, textoAtualizadoHa } from './tempo.js';
 const FRASES_POR_ATIVIDADE = {
   correr: {
     FAVORAVEL: '🏃‍♂️ Clima perfeito para sua corrida! Aproveite.',
@@ -194,7 +195,22 @@ export function criarElementoCard(
     ),
   );
 
-  cardBody.append(cardHeader, condicaoDiv, listaInfo);
+  const elementosTempo = [];
+  if (card.updatedAt) {
+    if (dadosEstaoAntigos(card.updatedAt)) {
+      const avisoDiv = document.createElement('div');
+      avisoDiv.className = 'aviso-dados-antigos';
+      avisoDiv.textContent =
+        '⚠️ Dados antigos. Clique em Atualizar para ver o clima atual.';
+      elementosTempo.push(avisoDiv);
+    }
+    const atualizacaoP = document.createElement('p');
+    atualizacaoP.className = 'card-atualizacao';
+    atualizacaoP.textContent = `🕒 ${textoAtualizadoHa(card.updatedAt)}`;
+    elementosTempo.push(atualizacaoP);
+  }
+
+  cardBody.append(cardHeader, condicaoDiv, ...elementosTempo, listaInfo);
 
   const cardActions = document.createElement('div');
   cardActions.className = 'card-actions';
