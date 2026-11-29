@@ -24,6 +24,13 @@ export default defineConfig({
           },
         },
       },
+      {
+        test: {
+          name: 'frontend',
+          environment: 'jsdom',
+          include: ['tests/frontend/**/*.test.ts'],
+        },
+      },
     ],
   },
 });

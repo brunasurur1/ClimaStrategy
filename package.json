@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "pretest:integration": "prisma generate",
-    "test:integration": "vitest run --project integration"
+    "test:integration": "vitest run --project integration",
+    "test:frontend": "vitest run --project frontend"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -35,6 +36,7 @@
     "@types/supertest": "^7.2.1",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
+    "jsdom": "^29.1.1",
     "nock": "^15.0.6",
     "prettier": "^3.10.1",
     "prisma": "^6.19.0",

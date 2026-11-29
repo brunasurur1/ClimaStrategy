@@ -43,6 +43,23 @@ const MOTIVOS_CONHECIDOS = [
   'VENTO_FORTE',
 ];
 
+
+// Descrições dos motivos apresentados nos cards.
+const DESCRICOES_MOTIVOS = {
+  FAVORAVEL: 'Condições climáticas favoráveis.',
+  CHUVA_FORTE: 'Probabilidade de chuva acima do limite.',
+  CALOR_EXCESSIVO: 'Temperatura acima do limite.',
+  FRIO: 'Temperatura abaixo do limite.',
+  VENTO_FORTE: 'Velocidade do vento acima do limite.',
+};
+
+function obterDescricaoMotivo(motivo) {
+  if (!motivoConhecido(motivo)) return null;
+
+  return DESCRICOES_MOTIVOS[motivo];
+}
+
+
 // Normaliza o nome da atividade para a chave do mapa (ex.: "Praia/Piscina" -> "praia").
 function normalizarAtividade(nome) {
   const chave = (nome || '').toLowerCase();
@@ -57,12 +74,22 @@ function motivoEhApropriado(motivo) {
 
 // Traduz um motivo na frase da atividade. Faz fallback para cards antigos,
 // cujo condicaoAtual ainda guarda a frase inteira em vez do motivo.
+
 function traduzirMotivo(atividadeNome, motivo) {
-  const frasesAtividade = FRASES_POR_ATIVIDADE[normalizarAtividade(atividadeNome)];
+  const frasesAtividade =
+    FRASES_POR_ATIVIDADE[normalizarAtividade(atividadeNome)];
+
   const frase = frasesAtividade && frasesAtividade[motivo];
+
   if (frase) return frase;
-  // Fallback: valor desconhecido (card antigo com a frase crua) -> mostra como veio.
-  return motivo;
+
+  // Preserva a frase original dos cards antigos.
+  if (typeof motivo === 'string' && motivo.trim() !== '') {
+    return motivo;
+  }
+
+  // Fallback quando não existe motivo nem frase armazenada.
+  return 'Recomendação climática indisponível.';
 }
 
 // Mostra a temperatura na unidade escolhida pelo botão.
@@ -271,39 +298,52 @@ function obterVisualClima(card) {
 }
 
 // Monta o HTML do card
+
 function criarElementoCard(card) {
   const cardDiv = document.createElement('div');
   const visual = obterVisualClima(card);
-  
+
   cardDiv.className = `card ${visual.classe}`;
   cardDiv.id = `card-${card.id}`;
 
- // O backend envia o motivo em condicaoAtual; a cor e a frase saem dele.
-const motivo = card.condicaoAtual;
-const ehCardAntigo = !motivoConhecido(motivo);
+  // O backend envia o motivo em condicaoAtual.
+  const motivo = card.condicaoAtual;
+  const ehCardAntigo = !motivoConhecido(motivo);
 
-// Card antigo (frase crua, pré issue #7): visual neutro e texto como veio.
-const condicaoClasse = ehCardAntigo
-  ? 'neutro'
-  : motivoEhApropriado(motivo)
-    ? 'apropriado'
-    : 'inapropriado';
+  // Cards antigos mantêm o visual neutro.
+  const condicaoClasse = ehCardAntigo
+    ? 'neutro'
+    : motivoEhApropriado(motivo)
+      ? 'apropriado'
+      : 'inapropriado';
 
-const fraseCondicao = traduzirMotivo(card.atividade.nome, motivo);
+  const fraseCondicao = traduzirMotivo(
+    card.atividade.nome,
+    motivo,
+  );
+
+  const descricaoMotivo = obterDescricaoMotivo(motivo);
 
   cardDiv.innerHTML = `
     <img src="${visual.imagem}" alt="Ícone Clima" class="icone-clima-img">
 
-    <div class="card-body"> 
+    <div class="card-body">
       <div class="card-header">
         <div>
           <h3>${card.cidade}</h3>
           <span class="atividade">${card.atividade.nome}</span>
         </div>
       </div>
+
       <div class="card-condicao ${condicaoClasse}">
-        ${fraseCondicao}
+        <span class="frase-condicao"></span>
+        ${
+          descricaoMotivo
+            ? '<p class="card-motivo"></p>'
+            : ''
+        }
       </div>
+
       <ul class="card-info">
         <li><strong>🌡️ Temperatura:</strong> ${formatarTemperatura(card.temperatura)}</li>
         <li><strong>💧 Umidade:</strong> ${card.umidade.toFixed(0)}%</li>
@@ -311,20 +351,33 @@ const fraseCondicao = traduzirMotivo(card.atividade.nome, motivo);
         <li><strong>☔ Chuva:</strong> ${card.precipitacaoProbabilidade.toFixed(0)}%</li>
       </ul>
     </div>
+
     <div class="card-actions">
       <button class="btn-atualizar">Atualizar</button>
       <button class="btn-excluir">Excluir</button>
     </div>
   `;
-  
+
+  // Insere a recomendação como texto.
+  cardDiv.querySelector('.frase-condicao').textContent =
+    fraseCondicao;
+
+  // Exibe o motivo somente quando ele estiver disponível.
+  if (descricaoMotivo) {
+    cardDiv.querySelector('.card-motivo').textContent =
+      `Motivo: ${descricaoMotivo}`;
+  }
+
   // Eventos dos botões
   const btnAtualizar = cardDiv.querySelector('.btn-atualizar');
+
   btnAtualizar.addEventListener('click', (e) => {
     e.stopPropagation();
     handleAtualizarCard(card.id, btnAtualizar);
   });
 
   const btnExcluir = cardDiv.querySelector('.btn-excluir');
+
   btnExcluir.addEventListener('click', (e) => {
     e.stopPropagation();
     handleExcluirCard(card.id);
@@ -332,13 +385,20 @@ const fraseCondicao = traduzirMotivo(card.atividade.nome, motivo);
 
   // Clique no card abre o modal
   const cardBody = cardDiv.querySelector('.card-body');
+
   cardBody.style.cursor = 'pointer';
+
   cardBody.addEventListener('click', () => {
-    handleAbrirModal(card.id, card.cidade, card.atividade.nome);
+    handleAbrirModal(
+      card.id,
+      card.cidade,
+      card.atividade.nome,
+    );
   });
 
   return cardDiv;
 }
+
 
 // Abre modal com previsão detalhada
 async function handleAbrirModal(id, cidade, atividadeNome) {
