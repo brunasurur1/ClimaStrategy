@@ -18,9 +18,7 @@ interface RepositoriosTransacionais extends Repositorios {
 export class FakeUnidadeDeTrabalho implements UnidadeDeTrabalho {
   constructor(private readonly repositorios: RepositoriosTransacionais) {}
 
-  async executar<T>(
-    operacao: (repos: Repositorios) => Promise<T>,
-  ): Promise<T> {
+  async executar<T>(operacao: (repos: Repositorios) => Promise<T>): Promise<T> {
     const cardsSnapshot = this.repositorios.cards.snapshot();
     const historicoSnapshot = this.repositorios.historico.snapshot();
 
