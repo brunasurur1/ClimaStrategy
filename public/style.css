@@ -622,7 +622,28 @@ h2 {
 }
 
 
+/* Botão de unidade (°C/°F): mesmo estilo do botão Consultar */
 .unidade-toggle {
-  text-align: center;
-  margin: 10px 0;
+  display: flex;
+  justify-content: flex-end;
+  margin: -10px 0 15px;
+}
+
+.unidade-toggle button {
+  padding: 8px 18px;
+  background: linear-gradient(135deg, #00C6FF 0%, #0072FF 100%);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.95em;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+}
+
+.unidade-toggle button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 114, 255, 0.6);
+  filter: brightness(1.1);
 }

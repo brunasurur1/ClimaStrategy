@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { celsiusParaFahrenheit } from '../../public/unidades.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// unidades.js é um script do navegador (sem export). Aqui carregamos o
+// arquivo e pegamos a função para testar, do mesmo jeito que o navegador faz.
+const codigo = readFileSync(
+  fileURLToPath(new URL('../../public/unidades.js', import.meta.url)),
+  'utf-8',
+);
+const celsiusParaFahrenheit = new Function(
+  `${codigo}\nreturn celsiusParaFahrenheit;`,
+)() as (celsius: number) => number;
 
 describe('celsiusParaFahrenheit', () => {
   it('converte 0 °C para 32 °F', () => {
