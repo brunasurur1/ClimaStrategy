@@ -1,4 +1,8 @@
 import axios from 'axios';
+import {
+  CidadeNaoEncontrada,
+  ProvedorIndisponivel,
+} from '../domain/erros/ErrosDeDominio';
 import type { CondicoesClimaticas } from '../domain/interfaces/CondicoesClimaticas';
 import type { ProvedorClima } from '../domain/interfaces/ProvedorClima';
 
@@ -35,69 +39,64 @@ export class OpenWeatherClient implements ProvedorClima {
   async buscarClima(
     cidade: string,
   ): Promise<{ dados: CondicoesClimaticas; nomeCidade: string }> {
-    try {
-      const resposta = await this.buscarForecast(cidade);
+    const resposta = await this.buscarForecast(cidade);
 
-      return {
-        dados: this.paraCondicoes(resposta.list[0]),
-        nomeCidade: resposta.city.name,
-      };
-    } catch (error) {
-      console.error('Erro ao buscar clima:', this.mensagemDeErro(error));
-      throw new Error(
-        'Não foi possível obter o clima para a cidade informada.',
-      );
-    }
+    return {
+      dados: this.paraCondicoes(resposta.list[0]),
+      nomeCidade: resposta.city.name,
+    };
   }
 
   /** Busca a previsão dos próximos dias (um registro por dia, às 12:00). */
   async buscarPrevisaoFutura(cidade: string): Promise<CondicoesClimaticas[]> {
-    try {
-      const resposta = await this.buscarForecast(cidade);
+    const resposta = await this.buscarForecast(cidade);
 
-      const previsoesDiarias: CondicoesClimaticas[] = [];
-      const diasProcessados = new Set<string>();
+    const previsoesDiarias: CondicoesClimaticas[] = [];
+    const diasProcessados = new Set<string>();
 
-      // O 'list' contém previsões a cada 3h, em UTC, no formato "YYYY-MM-DD HH:MM:SS".
-      // Lemos o texto direto, sem Date, para o resultado não depender do fuso do computador.
-      for (const previsao of resposta.list) {
-        const [dia, hora] = previsao.dt_txt.split(' ');
+    // O 'list' contém previsões a cada 3h, em UTC, no formato "YYYY-MM-DD HH:MM:SS".
+    // Lemos o texto direto, sem Date, para o resultado não depender do fuso do computador.
+    for (const previsao of resposta.list) {
+      const [dia, hora] = previsao.dt_txt.split(' ');
 
-        // Só o registro do meio-dia (12:00 UTC) de um dia ainda não adicionado
-        if (hora.startsWith('12:') && !diasProcessados.has(dia)) {
-          diasProcessados.add(dia);
+      // Só o registro do meio-dia (12:00 UTC) de um dia ainda não adicionado
+      if (hora.startsWith('12:') && !diasProcessados.has(dia)) {
+        diasProcessados.add(dia);
 
-          previsoesDiarias.push({
-            ...this.paraCondicoes(previsao),
-            // Data para o frontend saber o dia
-            data: previsao.dt_txt,
-          });
-        }
+        previsoesDiarias.push({
+          ...this.paraCondicoes(previsao),
+          // Data para o frontend saber o dia
+          data: previsao.dt_txt,
+        });
       }
-
-      return previsoesDiarias;
-    } catch (error) {
-      console.error(
-        'Erro ao buscar previsão futura:',
-        this.mensagemDeErro(error),
-      );
-      throw new Error('Não foi possível obter a previsão futura.');
     }
+
+    return previsoesDiarias;
   }
 
   /** Única chamada HTTP à OpenWeather, usada pelos dois métodos públicos. */
   private async buscarForecast(cidade: string): Promise<RespostaForecast> {
-    const resposta = await axios.get<RespostaForecast>(this.baseUrl, {
-      params: {
-        q: cidade,
-        appid: this.apiKey,
-        units: 'metric', // Para temperatura em Celsius
-        lang: 'pt_br',
-      },
-      timeout: TIMEOUT_MS,
-    });
+    try {
+      const resposta = await axios.get<RespostaForecast>(this.baseUrl, {
+        params: {
+          q: cidade,
+          appid: this.apiKey,
+          units: 'metric', // Para temperatura em Celsius
+          lang: 'pt_br',
+        },
+        timeout: TIMEOUT_MS,
+      });
 
-    return resposta.data;
+      return resposta.data;
+    } catch (error) {
+      console.error('Erro ao consultar OpenWeather:', this.mensagemDeErro(error));
+
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        throw new CidadeNaoEncontrada();
+      }
+
+      throw new ProvedorIndisponivel();
+    }
   }
 
   /** Único mapeamento da resposta da OpenWeather para o nosso domínio. */

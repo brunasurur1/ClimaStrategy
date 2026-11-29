@@ -113,3 +113,22 @@ export function simularPrevisao(cidade: string) {
       ],
     });
 }
+
+// ======================================================
+// SIMULAÇÃO DE FALHA DO PROVEDOR (500)
+// ======================================================
+
+export function simularFalhaOpenWeather(cidade: string) {
+  return nock('https://api.openweathermap.org')
+    .get('/data/2.5/forecast')
+    .query({
+      q: cidade,
+      appid: 'chave-ficticia-de-teste',
+      units: 'metric',
+      lang: 'pt_br',
+    })
+    .reply(500, {
+      cod: '500',
+      message: 'internal error',
+    });
+}

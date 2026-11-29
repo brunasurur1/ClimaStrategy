@@ -3,6 +3,7 @@ import type { CardRepository } from '../interfaces/CardRepository';
 import type { ProvedorClima } from '../interfaces/ProvedorClima';
 import type { UnidadeDeTrabalho } from '../interfaces/UnidadeDeTrabalho';
 import { SeletorDeEstrategia } from '../logica/SeletorDeEstrategia';
+import { AtividadeNaoEncontrada } from '../erros/ErrosDeDominio';
 
 /**
  * Cria um novo card, buscando o clima e aplicando a estratégia.
@@ -22,7 +23,8 @@ export class CriarCard {
     const atividade = await this.atividades.buscarPorId(atividadeId);
 
     if (!atividade) {
-      throw new Error('Atividade não encontrada.');
+      //throw new Error('Atividade não encontrada.');
+      throw new AtividadeNaoEncontrada();
     }
 
     // 2. Buscar dados do clima (API Externa)

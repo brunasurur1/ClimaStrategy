@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import nock from 'nock';
+import {
+  CidadeNaoEncontrada,
+  ProvedorIndisponivel,
+} from '../../src/domain/erros/ErrosDeDominio';
 import { OpenWeatherClient } from '../../src/infra/OpenWeatherClient';
 
 const URL_OPENWEATHER = 'https://api.openweathermap.org';
@@ -18,7 +22,20 @@ describe('OpenWeatherClient', () => {
     nock.enableNetConnect();
   });
 
-  it('lança erro claro quando a API falha no buscarClima', async () => {
+  it('lança CidadeNaoEncontrada quando a API responde 404 no buscarClima', async () => {
+    nock(URL_OPENWEATHER)
+      .get('/data/2.5/forecast')
+      .query(true)
+      .reply(404, { cod: '404', message: 'city not found' });
+
+    const cliente = new OpenWeatherClient();
+
+    await expect(cliente.buscarClima('CidadeInexistente')).rejects.toBeInstanceOf(
+      CidadeNaoEncontrada,
+    );
+  });
+
+  it('lança ProvedorIndisponivel quando a API falha (500) no buscarClima', async () => {
     nock(URL_OPENWEATHER)
       .get('/data/2.5/forecast')
       .query(true)
@@ -26,9 +43,22 @@ describe('OpenWeatherClient', () => {
 
     const cliente = new OpenWeatherClient();
 
-    await expect(cliente.buscarClima('Campinas')).rejects.toThrow(
-      'Não foi possível obter o clima para a cidade informada.',
+    await expect(cliente.buscarClima('Campinas')).rejects.toBeInstanceOf(
+      ProvedorIndisponivel,
     );
+  });
+
+  it('lança ProvedorIndisponivel quando ocorre falha de rede no buscarPrevisaoFutura', async () => {
+    nock(URL_OPENWEATHER)
+      .get('/data/2.5/forecast')
+      .query(true)
+      .replyWithError('ECONNRESET');
+
+    const cliente = new OpenWeatherClient();
+
+    await expect(
+      cliente.buscarPrevisaoFutura('Campinas'),
+    ).rejects.toBeInstanceOf(ProvedorIndisponivel);
   });
 
   it('devolve o registro das 12:00 UTC de cada dia, nos mesmos horários em qualquer fuso', async () => {
