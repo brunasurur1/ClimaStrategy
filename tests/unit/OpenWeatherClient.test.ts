@@ -1,4 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  afterEach,
+  vi,
+} from 'vitest';
 import nock from 'nock';
 import {
   CidadeNaoEncontrada,
@@ -16,6 +24,7 @@ describe('OpenWeatherClient', () => {
 
   afterEach(() => {
     nock.cleanAll();
+    vi.restoreAllMocks();
   });
 
   afterAll(() => {
@@ -30,9 +39,9 @@ describe('OpenWeatherClient', () => {
 
     const cliente = new OpenWeatherClient();
 
-    await expect(cliente.buscarClima('CidadeInexistente')).rejects.toBeInstanceOf(
-      CidadeNaoEncontrada,
-    );
+    await expect(
+      cliente.buscarClima('CidadeInexistente'),
+    ).rejects.toBeInstanceOf(CidadeNaoEncontrada);
   });
 
   it('lança ProvedorIndisponivel quando a API falha (500) no buscarClima', async () => {
@@ -125,5 +134,44 @@ describe('OpenWeatherClient', () => {
     const { dados } = await cliente.buscarClima('Campinas');
 
     expect(dados.velocidadeVento).toBeCloseTo(36, 5);
+  });
+
+  describe('timeout', () => {
+    const respostaLenta = () =>
+      nock(URL_OPENWEATHER)
+        .get('/data/2.5/forecast')
+        .query(true)
+        .delay(200)
+        .reply(200, {
+          city: { name: 'Campinas' },
+          list: [
+            {
+              main: { temp: 25, humidity: 60 },
+              wind: { speed: 5 },
+              pop: 0.1,
+              dt_txt: '2026-12-01 12:00:00',
+            },
+          ],
+        });
+
+    it('lança ProvedorIndisponivel quando a API demora mais que o timeout', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      respostaLenta();
+
+      const cliente = new OpenWeatherClient(50);
+
+      await expect(cliente.buscarClima('Campinas')).rejects.toBeInstanceOf(
+        ProvedorIndisponivel,
+      );
+    });
+
+    it('aceita a mesma resposta lenta quando o timeout é maior que o atraso', async () => {
+      respostaLenta();
+
+      const cliente = new OpenWeatherClient();
+      const { nomeCidade } = await cliente.buscarClima('Campinas');
+
+      expect(nomeCidade).toBe('Campinas');
+    });
   });
 });
