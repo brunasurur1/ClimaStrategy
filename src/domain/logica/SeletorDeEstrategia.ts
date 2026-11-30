@@ -3,9 +3,12 @@ import type { CondicoesClimaticas } from '../interfaces/CondicoesClimaticas';
 import { EstrategiaNaoRegistradaError } from './EstrategiaNaoRegistradaError';
 
 import {
+  EstrategiaAcampamento,
+  EstrategiaCiclismo,
   EstrategiaCorrer,
-  EstrategiaPraia,
   EstrategiaPiquenique,
+  EstrategiaPraia,
+  EstrategiaTrilha,
 } from './EstrategiasConcretas';
 
 /**
@@ -14,8 +17,8 @@ import {
  *
  * O roteamento é feito por um registry (Map chave → estratégia),
  * em vez de um switch sobre o nome exibido. Adicionar uma atividade
- * é apenas criar a classe de estratégia e registrá-la aqui — sem
- * tocar em nenhum condicional (Open/Closed).
+ * é apenas criar a classe de estratégia e registrá-la aqui ou via
+ * `registrar()` — sem tocar em nenhum condicional (Open/Closed).
  */
 export class SeletorDeEstrategia {
   private readonly estrategias: Map<string, IEstrategia> = new Map<
@@ -25,7 +28,18 @@ export class SeletorDeEstrategia {
     ['correr', new EstrategiaCorrer()],
     ['praia', new EstrategiaPraia()],
     ['piquenique', new EstrategiaPiquenique()],
+    ['ciclismo', new EstrategiaCiclismo()],
+    ['trilha', new EstrategiaTrilha()],
+    ['acampamento', new EstrategiaAcampamento()],
   ]);
+
+  /**
+   * Registra dinamicamente uma estratégia no registry para a `chave` informada.
+   */
+  public registrar(chave: string, estrategia: IEstrategia): this {
+    this.estrategias.set(chave, estrategia);
+    return this;
+  }
 
   /**
    * Avalia o clima aplicando a estratégia registrada para a `chave`.

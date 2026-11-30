@@ -727,4 +727,48 @@ describe('Comportamentos consolidados da API', () => {
 
     expect(resposta.body.dias[1].resultado.apropriado).toBe(false);
   });
+
+  it('lista e permite criar cards para novas atividades (Ciclismo, Trilha e Acampamento)', async () => {
+    const novasAtividades = [
+      { nome: 'Ciclismo', chave: 'ciclismo' },
+      { nome: 'Trilha', chave: 'trilha' },
+      { nome: 'Acampamento', chave: 'acampamento' },
+    ];
+
+    for (const item of novasAtividades) {
+      await prisma.atividade.upsert({
+        where: { nome: item.nome },
+        update: { chave: item.chave },
+        create: item,
+      });
+    }
+
+    const resAtividades = await request(app).get('/atividades');
+    expect(resAtividades.status).toBe(200);
+
+    const chaves = resAtividades.body.map((a: { chave: string }) => a.chave);
+    expect(chaves).toEqual(
+      expect.arrayContaining(['ciclismo', 'trilha', 'acampamento']),
+    );
+
+    const trilha = resAtividades.body.find(
+      (a: { chave: string }) => a.chave === 'trilha',
+    );
+    const mock = simularClima('Campos do Jordao', {
+      temperatura: 10,
+      umidade: 70,
+      vento: 3,
+      chuva: 0,
+    });
+
+    const resCard = await request(app).post('/cards').send({
+      cidade: 'Campos do Jordao',
+      atividadeId: trilha.id,
+    });
+
+    expect(mock.isDone()).toBe(true);
+    expect(resCard.status).toBe(201);
+    expect(resCard.body.atividadeId).toBe(trilha.id);
+    expect(resCard.body.condicaoAtual).toBe('FRIO');
+  });
 });
