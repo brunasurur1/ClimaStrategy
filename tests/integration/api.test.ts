@@ -771,4 +771,53 @@ describe('Comportamentos consolidados da API', () => {
     expect(resCard.body.atividadeId).toBe(trilha.id);
     expect(resCard.body.condicaoAtual).toBe('FRIO');
   });
+
+  it('devolve todas as faixas de 3 horas de um dia escolhido em GET /cards/:id/forecast?dia=YYYY-MM-DD', async () => {
+    const card = await criarCardTeste('São José dos Campos');
+
+    const mock = nock('https://api.openweathermap.org')
+      .get('/data/2.5/forecast')
+      .query({
+        q: 'São José dos Campos',
+        appid: 'chave-ficticia-de-teste',
+        units: 'metric',
+        lang: 'pt_br',
+      })
+      .reply(200, {
+        city: { name: 'São José dos Campos' },
+        list: [
+          {
+            main: { temp: 21, humidity: 65 },
+            wind: { speed: 3 },
+            pop: 0.1,
+            dt_txt: '2026-12-01 12:00:00', // 09:00 SP
+          },
+          {
+            main: { temp: 33, humidity: 45 },
+            wind: { speed: 4 },
+            pop: 0.1,
+            dt_txt: '2026-12-01 18:00:00', // 15:00 SP
+          },
+          {
+            main: { temp: 23, humidity: 70 },
+            wind: { speed: 2 },
+            pop: 0.2,
+            dt_txt: '2026-12-02 12:00:00', // dia seguinte (não deve entrar)
+          },
+        ],
+      });
+
+    const resposta = await request(app).get(
+      `/cards/${card.id}/forecast?dia=2026-12-01`,
+    );
+
+    expect(mock.isDone()).toBe(true);
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.dia).toBe('2026-12-01');
+    expect(resposta.body.faixas).toHaveLength(2);
+    expect(resposta.body.faixas[0].horarioSaoPaulo).toBe('09:00');
+    expect(resposta.body.faixas[0].resultado.apropriado).toBe(true);
+    expect(resposta.body.faixas[1].horarioSaoPaulo).toBe('15:00');
+    expect(resposta.body.faixas[1].resultado.apropriado).toBe(false);
+  });
 });

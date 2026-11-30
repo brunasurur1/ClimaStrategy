@@ -10,4 +10,8 @@ export interface ClimaDaCidade {
 export interface ProvedorClima {
   buscarClima(cidade: string): Promise<ClimaDaCidade>;
   buscarPrevisaoFutura(cidade: string): Promise<CondicoesClimaticas[]>;
+  buscarPrevisaoPorHora?(
+    cidade: string,
+    dia: string,
+  ): Promise<CondicoesClimaticas[]>;
 }

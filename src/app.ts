@@ -3,7 +3,11 @@ import path from 'node:path';
 import cors from 'cors';
 import { montarCasosDeUso, type CasosDeUso } from './main';
 import { errorHandler } from './middlewares/errorHandler';
-import { cardIdParamSchema, criarCardSchema } from './schemas/cardSchemas';
+import {
+  cardIdParamSchema,
+  criarCardSchema,
+  forecastQuerySchema,
+} from './schemas/cardSchemas';
 
 // Função principal para iniciar o servidor
 export function createApp(casosDeUso: CasosDeUso = montarCasosDeUso()) {
@@ -50,9 +54,18 @@ export function createApp(casosDeUso: CasosDeUso = montarCasosDeUso()) {
     res.status(204).send();
   });
 
-  // [GET] /cards/:id/forecast - Previsão com a estratégia por dia
+  // [GET] /cards/:id/forecast - Previsão por dia ou por hora (?dia=YYYY-MM-DD)
   app.get('/cards/:id/forecast', async (req, res) => {
     const { id } = cardIdParamSchema.parse(req.params);
+    const { dia } = forecastQuerySchema.parse(req.query);
+
+    if (dia) {
+      const previsaoPorHora =
+        await casosDeUso.obterPrevisaoPorHoraDoCard.executar(id, dia);
+      res.json(previsaoPorHora);
+      return;
+    }
+
     const previsaoComEstrategia =
       await casosDeUso.obterPrevisaoDoCard.executar(id);
     res.json(previsaoComEstrategia);

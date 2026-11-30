@@ -17,3 +17,14 @@ export const cardIdParamSchema = z.object({
     .trim()
     .min(1, 'ID do card é obrigatório.'),
 });
+
+export const forecastQuerySchema = z.object({
+  dia: z
+    .string()
+    .trim()
+    .regex(
+      /^\d{4}-\d{2}-\d{2}$/,
+      'O parâmetro "dia" deve estar no formato YYYY-MM-DD.',
+    )
+    .optional(),
+});

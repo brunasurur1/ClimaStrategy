@@ -1,5 +1,7 @@
 import { dadosEstaoAntigos, textoAtualizadoHa } from './tempo.js';
 
+const FUSO_SAO_PAULO = 'America/Sao_Paulo';
+
 const FRASES_POR_ATIVIDADE = {
   correr: {
     FAVORAVEL: '🏃‍♂️ Clima perfeito para sua corrida! Aproveite.',
@@ -92,6 +94,33 @@ export function formatarTemperatura(celsius, unidade = 'C') {
     return `${globalThis.celsiusParaFahrenheit(celsius).toFixed(1)}°F`;
   }
   return `${celsius.toFixed(1)}°C`;
+}
+
+/**
+ * Formata um timestamp UTC (ISO-8601 ou "YYYY-MM-DD HH:MM:SS") no fuso
+ * de São Paulo ("HH:mm"), independentemente do fuso do navegador/computador.
+ */
+export function formatarHorarioSaoPaulo(dataUtc) {
+  const texto = String(dataUtc || '').trim();
+  const instante = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(texto)
+    ? new Date(`${texto.replace(' ', 'T')}Z`)
+    : new Date(texto);
+
+  return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: FUSO_SAO_PAULO,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(instante);
+}
+
+/**
+ * Extrai a chave "YYYY-MM-DD" de uma string de data da previsão.
+ */
+export function extrairDiaIso(data) {
+  const texto = String(data || '').trim();
+  const match = texto.match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : '';
 }
 
 function criarItemMetrica(rotulo, valor, destacarValor = false) {
@@ -313,6 +342,7 @@ export function criarElementoPrevisaoDia(
   item,
   atividadeNome,
   unidadeTemperatura = 'C',
+  { onSelecionarDia } = {},
 ) {
   const { dadosClima, resultado, data } = item;
 
@@ -325,6 +355,7 @@ export function criarElementoPrevisaoDia(
   cabecalho.style.display = 'flex';
   cabecalho.style.justifyContent = 'space-between';
   cabecalho.style.alignItems = 'center';
+  cabecalho.style.gap = '8px';
   cabecalho.style.marginBottom = '10px';
 
   const h4 = document.createElement('h4');
@@ -332,6 +363,82 @@ export function criarElementoPrevisaoDia(
   h4.style.fontSize = '1.1em';
   h4.style.color = '#80D0C7';
   h4.textContent = `📅 ${dataTexto}`;
+  cabecalho.appendChild(h4);
+
+  const diaIso = extrairDiaIso(data);
+  if (typeof onSelecionarDia === 'function' && diaIso) {
+    const btnHorarios = document.createElement('button');
+    btnHorarios.type = 'button';
+    btnHorarios.className = 'btn-ver-horarios';
+    btnHorarios.textContent = 'Ver horários (3h)';
+    btnHorarios.style.padding = '5px 10px';
+    btnHorarios.style.borderRadius = '6px';
+    btnHorarios.style.border = '1px solid #80D0C7';
+    btnHorarios.style.background = 'rgba(128, 208, 199, 0.15)';
+    btnHorarios.style.color = '#80D0C7';
+    btnHorarios.style.cursor = 'pointer';
+    btnHorarios.style.fontSize = '0.85em';
+    btnHorarios.addEventListener('click', () => onSelecionarDia(diaIso, dataTexto));
+    cabecalho.appendChild(btnHorarios);
+  }
+
+  const condicaoClasse = resultado.apropriado ? 'apropriado' : 'inapropriado';
+  const condicaoDiv = document.createElement('div');
+  condicaoDiv.className = `card-condicao ${condicaoClasse}`;
+  condicaoDiv.style.marginBottom = '10px';
+  condicaoDiv.textContent = traduzirMotivo(atividadeNome, resultado.motivo);
+
+  const lista = document.createElement('ul');
+  lista.className = 'card-info';
+  lista.style.border = 'none';
+  lista.style.padding = '0';
+  lista.append(
+    criarItemMetrica(
+      '🌡️ Temperatura:',
+      formatarTemperatura(dadosClima.temperatura, unidadeTemperatura),
+      true,
+    ),
+    criarItemMetrica(
+      '☔ Chance de Chuva:',
+      `${dadosClima.probabilidadeChuva.toFixed(0)}%`,
+      true,
+    ),
+    criarItemMetrica(
+      '💨 Vento:',
+      `${dadosClima.velocidadeVento.toFixed(1)} km/h`,
+      true,
+    ),
+  );
+
+  div.append(cabecalho, condicaoDiv, lista);
+  return div;
+}
+
+export function criarElementoPrevisaoHora(
+  item,
+  atividadeNome,
+  unidadeTemperatura = 'C',
+) {
+  const { dadosClima, resultado, data } = item;
+
+  const div = document.createElement('div');
+  div.className = 'previsao-dia previsao-hora';
+
+  const horarioTexto = data
+    ? formatarHorarioSaoPaulo(data)
+    : item.horarioSaoPaulo || '--:--';
+
+  const cabecalho = document.createElement('div');
+  cabecalho.style.display = 'flex';
+  cabecalho.style.justifyContent = 'space-between';
+  cabecalho.style.alignItems = 'center';
+  cabecalho.style.marginBottom = '10px';
+
+  const h4 = document.createElement('h4');
+  h4.style.margin = '0';
+  h4.style.fontSize = '1.05em';
+  h4.style.color = '#80D0C7';
+  h4.textContent = `🕒 ${horarioTexto} (Horário de Brasília/SP)`;
   cabecalho.appendChild(h4);
 
   const condicaoClasse = resultado.apropriado ? 'apropriado' : 'inapropriado';
