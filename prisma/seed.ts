@@ -8,6 +8,9 @@ const atividadesData = [
   { nome: 'Correr', chave: 'correr' },
   { nome: 'Praia/Piscina', chave: 'praia' },
   { nome: 'Piquenique', chave: 'piquenique' },
+  { nome: 'Ciclismo', chave: 'ciclismo' },
+  { nome: 'Trilha', chave: 'trilha' },
+  { nome: 'Acampamento', chave: 'acampamento' },
 ];
 
 async function main() {

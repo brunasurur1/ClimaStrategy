@@ -1,4 +1,5 @@
 import { dadosEstaoAntigos, textoAtualizadoHa } from './tempo.js';
+
 const FRASES_POR_ATIVIDADE = {
   correr: {
     FAVORAVEL: '🏃‍♂️ Clima perfeito para sua corrida! Aproveite.',
@@ -15,6 +16,25 @@ const FRASES_POR_ATIVIDADE = {
     FAVORAVEL: '🧺 O parque espera por você! Ótimo clima.',
     VENTO_FORTE: '🌬️ Vento muito forte! Vai ser difícil segurar as toalhas.',
     CHUVA_FORTE: '☔ Risco de chuva. Piquenique em local coberto seria melhor.',
+  },
+  ciclismo: {
+    FAVORAVEL: '🚴‍♂️ Ótimo clima para pedalar! Aproveite o trajeto.',
+    CHUVA_FORTE: '🌧️ Pista molhada e baixa visibilidade: melhor evitar pedalar.',
+    VENTO_FORTE: '🌬️ Vento forte no percurso! Pedalar pode ser perigoso.',
+    CALOR_EXCESSIVO:
+      '🥵 Calor intenso para pedalar! Hidrate-se bem ou escolha outro horário.',
+  },
+  trilha: {
+    FAVORAVEL: '🥾 Tempo firme e agradável para fazer trilha!',
+    CHUVA_FORTE: '🌧️ Risco de lama e terreno escorregadio na trilha.',
+    VENTO_FORTE: '🌬️ Rajadas de vento fortes! Evite trechos expostos.',
+    FRIO: '🥶 Temperatura muito baixa para a trilha hoje.',
+  },
+  acampamento: {
+    FAVORAVEL: '⛺ Condições ótimas para acampar ao ar livre!',
+    CHUVA_FORTE: '☔ Alta chance de chuva para armar barraca.',
+    VENTO_FORTE: '🌬️ Vento forte! Pode comprometer a estrutura da barraca.',
+    FRIO: '🥶 Noite muito fria para acampar sem preparo extra.',
   },
 };
 

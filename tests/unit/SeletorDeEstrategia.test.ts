@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { SeletorDeEstrategia } from '../../src/domain/logica/SeletorDeEstrategia';
 import { EstrategiaNaoRegistradaError } from '../../src/domain/logica/EstrategiaNaoRegistradaError';
+import { criarResultado } from '../../src/domain/logica/IEstrategia';
 import type { CondicoesClimaticas } from '../../src/domain/interfaces/CondicoesClimaticas';
 
 describe('SeletorDeEstrategia', () => {
@@ -16,16 +17,29 @@ describe('SeletorDeEstrategia', () => {
 
   const favoravel = { apropriado: true, motivo: 'FAVORAVEL' };
 
-  it('seleciona a estratégia de corrida pela chave "correr"', () => {
-    expect(seletor.processar('correr', climaBase)).toEqual(favoravel);
-  });
+  it.each(['correr', 'praia', 'piquenique', 'ciclismo', 'trilha', 'acampamento'])(
+    'seleciona a estratégia registrada pela chave "%s"',
+    (chave) => {
+      expect(seletor.processar(chave, climaBase)).toEqual(favoravel);
+    },
+  );
 
-  it('seleciona a estratégia de praia pela chave "praia"', () => {
-    expect(seletor.processar('praia', climaBase)).toEqual(favoravel);
-  });
+  it('permite registrar uma nova atividade no registry e aplicar sua recomendação', () => {
+    const seletorCustomizado = new SeletorDeEstrategia();
+    seletorCustomizado.registrar('surf', {
+      avaliar: (clima) =>
+        clima.velocidadeVento > 35
+          ? criarResultado('VENTO_FORTE')
+          : criarResultado('FAVORAVEL'),
+    });
 
-  it('seleciona a estratégia de piquenique pela chave "piquenique"', () => {
-    expect(seletor.processar('piquenique', climaBase)).toEqual(favoravel);
+    expect(seletorCustomizado.processar('surf', climaBase)).toEqual(favoravel);
+    expect(
+      seletorCustomizado.processar('surf', {
+        ...climaBase,
+        velocidadeVento: 40,
+      }),
+    ).toEqual({ apropriado: false, motivo: 'VENTO_FORTE' });
   });
 
   it('aplica a estratégia escolhida ao clima (praia com frio é FRIO)', () => {
