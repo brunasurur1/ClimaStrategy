@@ -5,6 +5,10 @@ import {
 } from '../domain/erros/ErrosDeDominio';
 import type { CondicoesClimaticas } from '../domain/interfaces/CondicoesClimaticas';
 import type { ProvedorClima } from '../domain/interfaces/ProvedorClima';
+import {
+  obterDiaEmSaoPaulo,
+  parseInstanteUtc,
+} from '../domain/logica/fusoSaoPaulo';
 
 const MS_PARA_KMH = 3.6;
 const TIMEOUT_MS = 5000;
@@ -74,7 +78,34 @@ export class OpenWeatherClient implements ProvedorClima {
     return previsoesDiarias;
   }
 
-  /** Única chamada HTTP à OpenWeather, usada pelos dois métodos públicos. */
+  /**
+   * Busca todas as faixas de 3 horas de um dia específico (`YYYY-MM-DD`)
+   * considerando o dia civil no fuso de São Paulo.
+   */
+  async buscarPrevisaoPorHora(
+    cidade: string,
+    dia: string,
+  ): Promise<CondicoesClimaticas[]> {
+    const resposta = await this.buscarForecast(cidade);
+
+    const faixas: CondicoesClimaticas[] = [];
+
+    for (const previsao of resposta.list) {
+      const instante = parseInstanteUtc(previsao.dt_txt);
+      const diaSaoPaulo = obterDiaEmSaoPaulo(instante);
+
+      if (diaSaoPaulo === dia) {
+        faixas.push({
+          ...this.paraCondicoes(previsao),
+          data: instante.toISOString(),
+        });
+      }
+    }
+
+    return faixas;
+  }
+
+  /** Única chamada HTTP à OpenWeather, usada pelos métodos públicos. */
   private async buscarForecast(cidade: string): Promise<RespostaForecast> {
     try {
       const resposta = await axios.get<RespostaForecast>(this.baseUrl, {

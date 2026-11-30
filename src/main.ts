@@ -5,6 +5,7 @@ import { ExcluirCard } from './domain/casos-de-uso/ExcluirCard';
 import { ListarAtividades } from './domain/casos-de-uso/ListarAtividades';
 import { ListarCards } from './domain/casos-de-uso/ListarCards';
 import { ObterPrevisaoDoCard } from './domain/casos-de-uso/ObterPrevisaoDoCard';
+import { ObterPrevisaoPorHoraDoCard } from './domain/casos-de-uso/ObterPrevisaoPorHoraDoCard';
 import { OpenWeatherClient } from './infra/OpenWeatherClient';
 import { PrismaAtividadeRepository } from './infra/PrismaAtividadeRepository';
 import { PrismaCardRepository } from './infra/PrismaCardRepository';
@@ -18,6 +19,7 @@ export interface CasosDeUso {
   listarCards: ListarCards;
   listarAtividades: ListarAtividades;
   obterPrevisaoDoCard: ObterPrevisaoDoCard;
+  obterPrevisaoPorHoraDoCard: ObterPrevisaoPorHoraDoCard;
 }
 
 /**
@@ -37,5 +39,6 @@ export function montarCasosDeUso(): CasosDeUso {
     listarCards: new ListarCards(cards),
     listarAtividades: new ListarAtividades(atividades),
     obterPrevisaoDoCard: new ObterPrevisaoDoCard(clima, cards),
+    obterPrevisaoPorHoraDoCard: new ObterPrevisaoPorHoraDoCard(clima, cards),
   };
 }

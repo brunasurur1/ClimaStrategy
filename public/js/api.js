@@ -74,5 +74,12 @@ export function criarClienteApi(baseUrl = obterApiUrl()) {
         `${baseUrl}/cards/${encodeURIComponent(id)}/forecast`,
       );
     },
+
+    obterPrevisaoPorHoraCard(id, dia) {
+      const params = new URLSearchParams({ dia });
+      return requisitarJson(
+        `${baseUrl}/cards/${encodeURIComponent(id)}/forecast?${params.toString()}`,
+      );
+    },
   };
 }

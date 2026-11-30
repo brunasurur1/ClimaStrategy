@@ -61,6 +61,8 @@ function iniciarApp() {
           onAbrirPrevisao: (cardSelecionado) =>
             modais.abrirModalPrevisao(cardSelecionado, {
               obterPrevisao: (id) => api.obterPrevisaoCard(id),
+              obterPrevisaoPorHora: (id, dia) =>
+                api.obterPrevisaoPorHoraCard(id, dia),
               unidadeTemperatura,
             }),
         }),
