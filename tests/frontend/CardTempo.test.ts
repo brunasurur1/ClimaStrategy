@@ -36,9 +36,9 @@ describe('aviso de dados antigos no card', () => {
     expect(elemento.querySelector('.aviso-dados-antigos')).toBeNull();
   });
 
-  it('mostra "atualizado há X" com base em updatedAt', () => {
+  it('mostra "Atualizado há X" com base em updatedAt', () => {
     const elemento = criarElementoCard(criarCard(2));
     const texto = elemento.querySelector('.card-atualizacao')?.textContent;
-    expect(texto).toContain('atualizado há 2 h');
+    expect(texto).toContain('Atualizado há 2 h');
   });
 });

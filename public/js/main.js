@@ -6,7 +6,27 @@ import {
   renderizarOpcoesAtividades,
 } from './render.js';
 
+function obterHoraSaoPaulo(agora = new Date()) {
+  const horaTexto = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    hour12: false,
+  }).format(agora);
+
+  return Number.parseInt(horaTexto, 10);
+}
+
+function aplicarTemaPorHorario(agora = new Date()) {
+  const hora = obterHoraSaoPaulo(agora);
+  const ehNoite = hora >= 18 || hora < 6;
+
+  document.body.classList.toggle('tema-noite', ehNoite);
+  document.body.classList.toggle('tema-dia', !ehNoite);
+}
+
 function iniciarApp() {
+  aplicarTemaPorHorario();
+
   const api = criarClienteApi();
   const modais = criarControladorModais();
 
@@ -61,8 +81,12 @@ function iniciarApp() {
           onAbrirPrevisao: (cardSelecionado) =>
             modais.abrirModalPrevisao(cardSelecionado, {
               obterPrevisao: (id) => api.obterPrevisaoCard(id),
-              obterPrevisaoPorHora: (id, dia) =>
-                api.obterPrevisaoPorHoraCard(id, dia),
+              ...(typeof api.obterPrevisaoPorHoraCard === 'function'
+                ? {
+                    obterPrevisaoPorHora: (id, dia) =>
+                      api.obterPrevisaoPorHoraCard(id, dia),
+                  }
+                : {}),
               unidadeTemperatura,
             }),
         }),

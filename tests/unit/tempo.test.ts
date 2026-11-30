@@ -23,19 +23,19 @@ describe('dadosEstaoAntigos', () => {
 describe('textoAtualizadoHa', () => {
   it('mostra minutos quando passou menos de uma hora', () => {
     expect(textoAtualizadoHa(haQuantoTempo(0.5), agora)).toBe(
-      'atualizado há 30 min',
+      'Atualizado há 30 min',
     );
   });
 
   it('mostra horas quando passou algumas horas', () => {
     expect(textoAtualizadoHa(haQuantoTempo(2), agora)).toBe(
-      'atualizado há 2 h',
+      'Atualizado há 2 h',
     );
   });
 
   it('mostra dias quando passou um dia ou mais', () => {
     expect(textoAtualizadoHa(haQuantoTempo(26), agora)).toBe(
-      'atualizado há 1 d',
+      'Atualizado há 1 d',
     );
   });
 });
