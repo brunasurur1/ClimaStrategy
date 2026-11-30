@@ -1,5 +1,5 @@
 /* =========================================
-   STYLE.CSS - TEMA iOS
+   STYLE.CSS - TEMA iOS WEATHER GLASSMORPHISM
    ========================================= */
 
 /* Reset Básico */
@@ -11,17 +11,23 @@
 }
 
 body {
-  /* Gradiente "Vibrant Ocean" - Garante contraste do topo ao fim */
+  /* Padrão (Manhã/Tarde: 06h às 17h59) */
   background-image: linear-gradient(160deg, #0093E9 0%, #80D0C7 100%);
-  background-attachment: fixed; /* O fundo fica fixo ao rolar a tela */
+  background-attachment: fixed;
   color: #fff;
   min-height: 100vh;
-  padding-bottom: 50px;
+  padding-bottom: 60px;
+  transition: background-image 0.5s ease;
+}
+
+body.tema-noite {
+  /* Noite (18h às 05h59) */
+  background-image: linear-gradient(165deg, #062863 0%, #0d5cc2 40%, #2b9be8 78%, #7ce0ff 100%);
 }
 
 /* === HEADER === */
 header {
-  background-color: transparent; 
+  background-color: transparent;
   padding: 40px 20px 20px;
   text-align: center;
   border: none;
@@ -31,190 +37,201 @@ header h1 {
   color: #fff;
   font-size: 2.5rem;
   font-weight: 700;
-  text-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   margin-bottom: 10px;
 }
 
 header p {
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 1.1rem;
-  font-weight: 500;
-
-  letter-spacing: 0.5px; /* Espaça levemente as letras */
-  margin-top: 5px;       /* Afasta um pouco do título */
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  margin-top: 5px;
+  line-height: 1.5;
 }
 
 main {
-  max-width: 900px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 20px;
 }
 
-/* === FORMULÁRIO (Efeito Cristal) === */
+/* === FORMULÁRIO (Vidro Fosco iOS) === */
 #form-busca {
-  /* Gradiente diagonal: Branco forte -> Branco transparente */
   background: linear-gradient(
-    135deg, 
-    rgba(255, 255, 255, 0.4) 0%, 
-    rgba(255, 255, 255, 0.1) 100%
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.08) 100%
   );
-  
-  backdrop-filter: blur(20px); 
-  -webkit-backdrop-filter: blur(20px);
-  
-  /* Bordas iluminadas para efeito 3D */
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-top: 1px solid rgba(255, 255, 255, 0.7);
-  border-left: 1px solid rgba(255, 255, 255, 0.7);
-  
-  border-radius: 20px;
-  padding: 25px;
-  
-  /* Sombra suave para flutuar */
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
-  
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+  border-left: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.16);
   display: flex;
   flex-wrap: wrap;
-  gap: 15px;
+  gap: 16px;
   align-items: flex-end;
-  margin-bottom: 40px;
+  margin-bottom: 36px;
 }
 
 .form-group {
-  flex: 1 1 200px;
+  flex: 1 1 210px;
 }
 
 .form-group label {
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
-  letter-spacing: 0.5px;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  letter-spacing: 0.3px;
 }
 
-/* Inputs (Estilo vidro) */
+/* Inputs com contraste reforçado */
 .form-group input,
 .form-group select {
   width: 100%;
-  padding: 12px;
-  
-  
-  /* Branco translúcido */
-  background: rgba(255, 255, 255, 0.2); 
+  padding: 12px 14px;
+  background: rgba(15, 28, 46, 0.24);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 12px;
-  
   color: #fff;
   font-size: 1em;
   outline: none;
-  transition: 0.3s;
-  
-  /* Sombra interna sutil */
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); 
-  
+  transition: all 0.25s ease;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
-.form-group input::placeholder { color: rgba(255, 255, 255, 0.7); }
-.form-group select { color: #fff; cursor: pointer; }
+.form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.68);
+}
 
-/* Correção para as opções do select ficarem legíveis */
-.form-group select option { 
-  background-color: #333; 
-  color: #fff; 
+.form-group select {
+  color: #fff;
+  cursor: pointer;
+}
+
+.form-group select option {
+  background-color: #1e293b;
+  color: #fff;
 }
 
 .form-group input:focus,
 .form-group select:focus {
-  background: rgba(255, 255, 255, 0.3);
-  border-color: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 0 10px rgba(255,255,255,0.2);
+  background: rgba(15, 28, 46, 0.34);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
 }
 
 /* Botão Principal */
 #form-busca button {
-  padding: 12px 30px;
-  
-  /* Gradiente */
-  background: linear-gradient(135deg, #00C6FF 0%, #0072FF 100%);
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
   color: #fff;
-  
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 12px;
   cursor: pointer;
-  font-size: 1.1em;
+  font-size: 1.02em;
   font-weight: 700;
-  height: 48px; 
-  transition: all 0.3s ease;
-  
-  /* Sombra azulada */
-  box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
-  
-  /* Borda sutil para definição */
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  height: 46px;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4);
 }
 
 #form-busca button:hover {
   transform: translateY(-2px);
-  /* Aumenta o brilho no hover */
-  box-shadow: 0 6px 20px rgba(0, 114, 255, 0.6);
-  filter: brightness(1.1);
+  box-shadow: 0 6px 22px rgba(2, 132, 199, 0.6);
+  filter: brightness(1.08);
 }
 
 /* Linha divisória */
 hr {
   border: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
-  margin: 30px 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  margin: 28px 0;
 }
 
-/* === DASHBOARD === */
+/* === CABEÇALHO DO DASHBOARD === */
+.painel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
 h2 {
-  margin-bottom: 25px;
-  font-weight: 600; 
-  font-size: 1.8rem; 
-  color: #fff; /* Branco puro */
-  text-shadow: 0 2px 10px rgba(0,0,0,0.2); /* Sombra para ler bem no azul */
-  text-transform: none; 
-  letter-spacing: normal; 
+  margin-bottom: 0;
+  font-weight: 600;
+  font-size: 1.75rem;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+
+.unidade-toggle {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.unidade-toggle button {
+  padding: 9px 18px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.92em;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.unidade-toggle button:hover {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-1px);
 }
 
 #dashboard-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 25px;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 24px;
 }
 
 #loading-message {
   text-align: center;
   font-style: italic;
-  opacity: 0.8;
-  grid-column: 1 / -1;
+  opacity: 0.85;
+  margin-bottom: 16px;
 }
 
-/* === CARD (Efeito Cristal Individual) === */
+/* === CARD (Vidro Translúcido Estilo Tempo iOS) === */
 .card {
-  /* Mesmo gradiente do form */
+  position: relative;
   background: linear-gradient(
-    135deg, 
-    rgba(255, 255, 255, 0.4) 0%, 
-    rgba(255, 255, 255, 0.1) 100%
+    145deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.07) 100%
   );
-  
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  
-  /* Bordas iluminadas */
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-top: 1px solid rgba(255, 255, 255, 0.7);
-  border-left: 1px solid rgba(255, 255, 255, 0.7);
-
-  border-radius: 20px;
-  padding: 25px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-  
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  border-left: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -222,320 +239,348 @@ h2 {
 }
 
 .card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-6px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* Variações sutis e translúcidas por condição climática */
+.card.clima-sol {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(56, 189, 248, 0.12) 100%
+  );
+}
+
+.card.clima-chuva {
+  background: linear-gradient(
+    155deg,
+    rgba(30, 41, 59, 0.38) 0%,
+    rgba(51, 65, 85, 0.22) 100%
+  );
+}
+
+.card.clima-frio {
+  background: linear-gradient(
+    155deg,
+    rgba(186, 230, 253, 0.26) 0%,
+    rgba(125, 211, 252, 0.12) 100%
+  );
+}
+
+.card-header {
+  padding-right: 64px;
 }
 
 .card-header h3 {
   color: #fff;
-  font-size: 1.5em;
+  font-size: 1.45em;
   font-weight: 700;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  line-height: 1.2;
 }
 
 .card-header .atividade {
+  display: inline-block;
+  margin-top: 4px;
   font-style: normal;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.78em;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
-  font-weight: 600;
+  letter-spacing: 1.6px;
+  font-weight: 700;
 }
 
-/* Tags de Condição */
+.icone-clima-img {
+  width: 52px;
+  height: 52px;
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+  transition: transform 0.3s ease;
+  z-index: 2;
+}
+
+.card:hover .icone-clima-img {
+  transform: scale(1.08) rotate(4deg);
+}
+
+/* === BALÃO DE CONDIÇÃO (Retangular Arredondado) === */
 .card-condicao {
-  font-size: 1.1em;
-  font-weight: 700;
-  margin: 15px 0 20px;
-  padding: 8px 15px;
-  border-radius: 50px;
-  display: inline-block;
-  backdrop-filter: blur(5px);
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  display: block;
+  width: 100%;
+  font-size: 0.98em;
+  font-weight: 600;
+  margin: 16px 0 18px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  line-height: 1.4;
 }
 
 .card-condicao.apropriado {
-  background-color: rgba(46, 213, 115, 0.4); /* Verde vidro */
+  background-color: rgba(16, 185, 129, 0.32);
   color: #fff;
-  border: 1px solid rgba(46, 213, 115, 0.6);
+  border: 1px solid rgba(110, 231, 183, 0.48);
 }
 
 .card-condicao.inapropriado {
-  background-color: rgba(255, 71, 87, 0.4); /* Vermelho vidro */
+  background-color: rgba(239, 68, 68, 0.34);
   color: #fff;
-  border: 1px solid rgba(255, 71, 87, 0.6);
+  border: 1px solid rgba(252, 165, 165, 0.5);
 }
 
-/* Cards antigos (pré issue #7), sem motivo reconhecido: visual neutro */
 .card-condicao.neutro {
-  background-color: rgba(149, 165, 166, 0.35); /* Cinza vidro */
+  background-color: rgba(148, 163, 184, 0.28);
   color: #fff;
-  border: 1px solid rgba(149, 165, 166, 0.6);
+  border: 1px solid rgba(203, 213, 225, 0.45);
 }
 
-/* Informações */
-.card-info li {
+.card-motivo {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.85em;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.4;
+}
+
+/* Hora da última atualização e aviso de dados antigos */
+.card-atualizacao {
+  font-size: 0.83em;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 4px 0 12px;
+}
+
+.aviso-dados-antigos {
+  background: rgba(245, 158, 11, 0.24);
+  border: 1px solid rgba(252, 211, 77, 0.55);
+  border-radius: 10px;
+  padding: 8px 10px;
   margin-bottom: 10px;
+  font-size: 0.86em;
+}
+
+/* === LISTA DE MÉTRICAS === */
+.card-info {
+  list-style: none;
+}
+
+.card-info li {
+  margin-bottom: 9px;
   color: rgba(255, 255, 255, 0.95);
-  font-size: 0.95em;
+  font-size: 0.94em;
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255,255,255,0.15);
-  padding-bottom: 5px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 6px;
+}
+
+.card-info li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 .card-info li strong {
-  color: #fff;
+  color: rgba(255, 255, 255, 0.88);
   font-weight: 600;
 }
 
-/* Botões do Card */
+/* === BOTÕES DO CARD (Hover Semântico: Azul para Atualizar, Vermelho para Excluir) === */
 .card-actions {
-  margin-top: 20px;
+  margin-top: 18px;
   display: flex;
   gap: 10px;
 }
 
-/* === BOTÕES DO CARD (Estilo Vidro Neutro) === */
-
 .card-actions button {
   flex: 1;
-  padding: 10px;
-  
-  /* Fundo NEUTRO: Branco com 20% de opacidade */
-  background: rgba(255, 255, 255, 0.2);
-  
-  /* Borda leve para definir o formato */
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   border-radius: 12px;
   cursor: pointer;
-  
   color: #fff;
-  font-weight: 700;
-  font-size: 0.95rem;
-  
-  /* Sombra no texto para garantir leitura no fundo azul */
-  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
-  
-  transition: all 0.3s ease;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: all 0.22s ease;
 }
 
-/* === MODAL === */
+.card-actions .btn-atualizar:hover {
+  background: rgba(16, 185, 129, 0.48);
+  border-color: rgba(110, 231, 183, 0.9);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.38);
+  transform: translateY(-2px);
+}
+
+.card-actions .btn-excluir:hover {
+  background: rgba(239, 68, 68, 0.45);
+  border-color: rgba(252, 165, 165, 0.85);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  transform: translateY(-2px);
+}
+
+.card-actions button:active {
+  transform: scale(0.97);
+}
+
+/* === MODAL DE PREVISÃO === */
 .modal-overlay {
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
+  background-color: rgba(10, 18, 30, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   z-index: 100;
   display: none;
   position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  justify-content: center; align-items: center;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
 }
 
 .modal-content {
-  /* Vidro Escuro para contraste */
-  background: rgba(20, 30, 48, 0.85); 
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(18, 30, 48, 0.82);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   color: #fff;
-  padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  padding: 28px;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
   width: 90%;
-  max-width: 500px;
+  max-width: 520px;
   position: relative;
   max-height: 85vh;
   overflow-y: auto;
 }
 
-/* Scrollbar do modal */
-.modal-content::-webkit-scrollbar { width: 8px; }
-.modal-content::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
-.modal-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+.modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+.modal-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+}
 
 .modal-close {
   color: #fff;
-  opacity: 0.6;
+  opacity: 0.65;
   position: absolute;
-  top: 15px;
+  top: 16px;
   right: 20px;
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: 1.9rem;
   cursor: pointer;
   transition: opacity 0.2s;
 }
-.modal-close:hover { opacity: 1; }
+.modal-close:hover {
+  opacity: 1;
+}
 
 #modal-titulo {
   color: #fff;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
   text-align: center;
-  font-size: 1.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  padding-bottom: 15px;
+  font-size: 1.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 14px;
 }
 
-/* Linha com a sugestão do melhor dia (topo do modal) */
 .melhor-dia {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  border-radius: 12px;
+  font-size: 0.95rem;
 }
 
-/* Itens do Modal */
 .previsao-dia {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 15px;
-  border-radius: 15px;
+  border-radius: 16px;
   margin-bottom: 12px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.previsao-dia:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .previsao-dia h4 {
-  color: #80D0C7; /* Combina com o tema */
+  color: #7dd3fc;
   margin-bottom: 5px;
-  font-size: 1.1em;
-}
-
-.icone-clima-img {
-    width: 55px;
-    height: 55px;
-    position: absolute;
-    top: 25px;    
-    right: 25px;  
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
-    transition: transform 0.3s ease;
-    z-index: 10; 
-}
-
-.card:hover .icone-clima-img {
-    transform: scale(1.1) rotate(5deg);
-}
-
-.card.clima-sol, .card.clima-chuva, .card.clima-frio {
-    border: none !important;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important;
-    color: white !important; 
-}
-
-.card.clima-sol {
-    background: linear-gradient(180deg, 
-        #56CCF2 0%,   
-        #2F80ED 100%  
-    ) !important;
-}
-
-.card.clima-sol button {
-    background: rgba(255,255,255,0.2) !important;
-    color: white !important;
-    border: 1px solid rgba(255,255,255,0.3) !important;
-}
-
-.card.clima-chuva {
-    background: linear-gradient(180deg, 
-        #4b5b6a 0%,   
-        #2c3e50 100%  
-    ) !important;
-}
-
-.card.clima-frio {
-    background: linear-gradient(180deg,
-        #67a1c2  0%,   
-        #6891a7 100%  
-    ) !important;
-}
-
-.card.clima-frio h3, .card.clima-frio span, .card.clima-frio li, .card.clima-frio strong {
-    color: #1a2a3a !important; 
-    text-shadow: none !important;
-}
-
-.card.clima-frio button {
-    border: 1px solid rgba(26, 42, 58, 0.2) !important;
-    color: #1a2a3a !important;
-    background: rgba(255,255,255,0.15) !important;
-}
-.card.clima-frio button:hover {
-    background: #1a2a3a !important;
-    color: white !important;
-}
-
-.card.clima-sol button, 
-.card.clima-chuva button, 
-.card.clima-frio button {
-    background: rgba(255, 255, 255, 0.15) !important; 
-    border: 1px solid rgba(255, 255, 255, 0.4) !important; 
-    color: white !important;
-    box-shadow: none !important; 
-    text-shadow: none !important;
-}
-
-.card.clima-sol button:hover, 
-.card.clima-chuva button:hover, 
-.card.clima-frio button:hover {
-    background: white !important;
-    color: #333 !important; 
-    border-color: white !important;
-    transform: translateY(-2px); 
+  font-size: 1.05em;
 }
 
 /* === MODAL ERRO === */
 .modal-erro {
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
+  background-color: rgba(10, 18, 30, 0.62);
+  backdrop-filter: blur(10px);
   z-index: 100;
   display: none;
   position: fixed;
-  top: 0; 
-  left: 0; 
-  width: 100%; 
+  top: 0;
+  left: 0;
+  width: 100%;
   height: 100%;
-  justify-content: center; 
+  justify-content: center;
   align-items: center;
 }
 
 .modal-content-erro {
-  background: rgba(20, 30, 48, 0.85); 
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(18, 30, 48, 0.86);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: #fff;
-  padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  padding: 28px;
+  border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
   width: 90%;
-  max-width: 500px;
+  max-width: 460px;
   position: relative;
-  max-height: 85vh;
-  overflow-y: auto;
 }
 
 .modal-erro-close {
   color: #fff;
-  opacity: 0.6;
+  opacity: 0.65;
   position: absolute;
   top: 15px;
   right: 20px;
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: 1.9rem;
   cursor: pointer;
   transition: opacity 0.2s;
 }
-.modal-erro-close:hover { opacity: 1; }
-
-#modal-titulo-erro {
-  color: #fff;
-  margin-bottom: 25px;
-  text-align: center;
-  font-size: 1.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  padding-bottom: 15px;
+.modal-erro-close:hover {
+  opacity: 1;
 }
 
-/* === MODAL EXCLUSAO === */
+/* === MODAL EXCLUSÃO === */
 .modal-confirm-overlay {
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(10px) saturate(180%);
-  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  background: rgba(10, 18, 30, 0.62);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
   z-index: 100;
   display: none;
   position: fixed;
@@ -546,135 +591,84 @@ h2 {
 }
 
 .modal-confirm-content {
-  background: rgba(28, 34, 45, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 32px;
+  background: rgba(22, 32, 48, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 30px;
   border-radius: 22px;
   width: 90%;
-  max-width: 430px;
+  max-width: 420px;
   color: #f7f7f7;
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255,255,255,0.05);
-  animation: popIn 0.28s ease-out;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+  animation: popIn 0.25s ease-out;
 }
 
 .modal-confirm-content h2 {
-  font-size: 24px;
+  font-size: 1.45rem;
   font-weight: 600;
-  margin-bottom: 12px;
-  letter-spacing: -0.3px;
+  margin-bottom: 10px;
 }
 
 .modal-confirm-content p {
-  font-size: 15px;
-  color: #dcdcdc;
+  font-size: 0.96rem;
+  color: rgba(255, 255, 255, 0.85);
   margin-bottom: 22px;
   line-height: 1.45;
 }
 
 .modal-confirm-buttons {
   display: flex;
-  gap: 14px;
+  gap: 12px;
 }
 
 .modal-confirm-buttons button {
   flex: 1;
-  padding: 12px 0;
-  border-radius: 14px;
-  font-size: 16px;
-  font-weight: 500;
+  padding: 11px 0;
+  border-radius: 12px;
+  font-size: 0.96rem;
+  font-weight: 600;
   cursor: pointer;
-  border: none;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
 }
 
 #btnConfirmCancelar {
-  background: rgba(255,255,255,0.15);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
   color: #fff;
-  backdrop-filter: blur(6px);
 }
 #btnConfirmCancelar:hover {
-  background: rgba(255,255,255,0.22);
+  background: rgba(255, 255, 255, 0.24);
 }
 
 #btnConfirmOk {
-  background: #0a84ff;
-  color: white;
-  box-shadow: 0 4px 12px rgba(10,132,255,0.4);
+  background: #ef4444;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.38);
 }
 #btnConfirmOk:hover {
-  background: #006fe0;
-}
-
-#btnConfirmOk:active {
-  transform: scale(0.96);
-  opacity: 0.9;
+  background: #dc2626;
 }
 
 .modal-confirm-buttons button:active {
   transform: scale(0.97);
-  opacity: 0.85;
 }
 
 @keyframes popIn {
-  from { opacity: 0; transform: scale(0.92) translateY(8px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
+  from {
+    opacity: 0;
+    transform: scale(0.93) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 @keyframes fadeOverlay {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-
-/* Botão de unidade (°C/°F): mesmo estilo do botão Consultar */
-.unidade-toggle {
-  display: flex;
-  justify-content: flex-end;
-  margin: -10px 0 15px;
-}
-
-.unidade-toggle button {
-  padding: 8px 18px;
-  background: linear-gradient(135deg, #00C6FF 0%, #0072FF 100%);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  cursor: pointer;
-  font-size: 0.95em;
-  font-weight: 700;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
-}
-
-.unidade-toggle button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 114, 255, 0.6);
-  filter: brightness(1.1);
-}
-/* Motivo da recomendação climática */
-.card-motivo {
-  margin: 8px 0 0;
-  padding-top: 8px;
-  border-top: 1px solid currentColor;
-  font-size: 0.85em;
-  font-weight: 400;
-  line-height: 1.4;
-}
-
-/* Hora da última atualização e aviso de dados antigos */
-.card-atualizacao {
-  font-size: 0.85em;
-  opacity: 0.8;
-  margin: 6px 0 10px;
-}
-
-.aviso-dados-antigos {
-  background: rgba(255, 193, 7, 0.2);
-  border: 1px solid rgba(255, 193, 7, 0.6);
-  border-radius: 8px;
-  padding: 8px 10px;
-  margin-bottom: 10px;
-  font-size: 0.9em;
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
